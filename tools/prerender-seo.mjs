@@ -52,7 +52,7 @@ const BIZ = {
   closes: '20:00',
   districts: ['Сүхбаатар', 'Чингэлтэй', 'Баянгол', 'Хан-Уул', 'Баянзүрх', 'Сонгинохайрхан'],
   social: [
-    'https://www.facebook.com/people/Tsetsegly-flower-shop/61578490586768/',
+    'https://www.facebook.com/profile.php?id=61591020779423',
     'https://www.instagram.com/tsetsegly.mn/',
   ],
 }
