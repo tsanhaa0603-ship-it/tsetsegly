@@ -62,6 +62,32 @@ URL (жишээ нь `https://tsetsegly-api.vercel.app`) болгож солин
 **Имэйл тохируулах:** resend.com-д бүртгүүлж API key үүсгэнэ. Домэйн
 баталгаажуулаагүй үед зөвхөн Resend бүртгэлийн имэйл рүүгээ илгээж чадна.
 
+### Messenger AI bot (заавал биш)
+
+Facebook Page-ийн Messenger-т Claude-аар хариулдаг bot. Webhook: `POST /api/messenger/webhook`.
+
+| Хувьсагч | Тайлбар |
+|----------|---------|
+| `MESSENGER_BOT_MODE` | `draft` (default) — хариуг харилцагчид илгээхгүй, санал болгох хариуг Telegram/имэйлээр явуулна. `auto` — шууд хариулна. `off` — унтраана |
+| `MESSENGER_VERIFY_TOKEN` | Webhook баталгаажуулах дурын нууц үг |
+| `META_APP_ID`, `META_APP_SECRET` | Meta App → Settings → Basic |
+| `META_PAGE_ACCESS_TOKEN` | Meta App → Messenger → API Settings → Generate token |
+| `ANTHROPIC_API_KEY` | console.anthropic.com → API Keys |
+| `ANTHROPIC_MODEL` | Заавал биш, default `claude-haiku-5-5` |
+| `MESSENGER_PAUSE_HOURS` | Заавал биш, default 12 |
+
+Ажиллах зарчим:
+- Bot каталогийг (бэлэн баглаа, цэцгийн үнэ, боолт) DB-ээс уншиж хариулна; үнэ зохиохгүй, захиалгыг сайт руу чиглүүлнэ.
+- Гомдол, төлбөр, захиалгын явц, хүнтэй ярих хүсэлт гэх мэтэд bot хүнд шилжүүлж, тухайн харилцагчид `MESSENGER_PAUSE_HOURS` цаг хариулахгүй, Telegram-аар мэдэгдэнэ.
+- `auto` горимд эзэн Page inbox-оос гараар хариулбал bot тухайн харилцагчид мөн түр чимээгүй болно.
+- Харилцан ярианы сүүлийн 20 мессеж `conversations` collection-д хадгалагдана.
+
+**Meta тохиргоо:** developers.facebook.com → App үүсгэх (Business) → Messenger нэмэх →
+Page-ээ холбож token авах → Webhooks: Callback URL = `https://<api-домэйн>/api/messenger/webhook`,
+Verify token = `MESSENGER_VERIFY_TOKEN` → subscription: `messages`, `message_echoes`.
+Олон нийтэд ажиллуулахын өмнө App Review-д `pages_messaging` эрх хүсэх шаардлагатай
+(түүнээс өмнө зөвхөн App-ийн admin/tester хүмүүст хариулна).
+
 ### MongoDB Atlas үнэгүй setup
 1. https://www.mongodb.com/cloud/atlas/register дээр бүртгүүлнэ
 2. Free (M0) cluster үүсгэнэ
@@ -75,6 +101,7 @@ URL (жишээ нь `https://tsetsegly-api.vercel.app`) болгож солин
 | Method | Зам | Тайлбар |
 |--------|-----|---------|
 | `POST` | `/api/orders` | Захиалга үүсгэх (frontend) |
+| `GET/POST` | `/api/messenger/webhook` | Facebook Messenger webhook |
 | `GET`  | `/api/gift/:id` | NFC хуудасны мэдээлэл |
 
 ### Admin (Bearer token шаардлагатай)
