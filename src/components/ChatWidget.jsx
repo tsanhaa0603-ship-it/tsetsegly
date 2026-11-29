@@ -29,7 +29,7 @@ function ChatIcon({ className }) {
 
 const SUB_BTNS = [
   { label: 'Telegram', href: 'https://t.me/Anhaa_ts', Icon: TelegramIcon },
-  { label: 'Messenger', href: 'https://m.me/61578490586768', Icon: MessengerIcon },
+  { label: 'Messenger', href: 'https://m.me/61591020779423', Icon: MessengerIcon },
 ]
 
 export default function ChatWidget() {

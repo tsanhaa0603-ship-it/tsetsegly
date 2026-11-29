@@ -29,8 +29,8 @@ function fmt(n) {
 }
 
 const SOCIALS = [
-  { label: 'Instagram', handle: '@tsetsegly', href: 'https://www.instagram.com/tsetsegly.shop?igsh=aWdiN3pmdWVlMHUy&utm_source=qr' },
-  { label: 'Facebook', handle: 'Tsetsegly', href: 'https://www.facebook.com/people/Tsetsegly-flower-shop/61578490586768/' },
+  { label: 'Instagram', handle: '@tsetsegly.mn', href: 'https://www.instagram.com/tsetsegly.mn/' },
+  { label: 'Facebook', handle: 'Tsetsegly', href: 'https://www.facebook.com/profile.php?id=61591020779423' },
 ]
 
 export default function Contact() {
