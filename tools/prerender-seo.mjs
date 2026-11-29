@@ -53,7 +53,7 @@ const BIZ = {
   districts: ['Сүхбаатар', 'Чингэлтэй', 'Баянгол', 'Хан-Уул', 'Баянзүрх', 'Сонгинохайрхан'],
   social: [
     'https://www.facebook.com/people/Tsetsegly-flower-shop/61578490586768/',
-    'https://www.instagram.com/tsetsegly.shop',
+    'https://www.instagram.com/tsetsegly.mn/',
   ],
 }
 
