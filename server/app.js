@@ -9,12 +9,21 @@ import readyRoutes from './routes/ready.js'
 import wrappingRoutes from './routes/wrappings.js'
 import shapeRoutes from './routes/shapes.js'
 import qpayRoutes from './routes/qpay.js'
+import messengerRoutes from './routes/messenger.js'
 
 const app = express()
 
 // ── Middleware ──
 app.use(cors())
-app.use(express.json({ limit: '15mb' }))
+// rawBody — Messenger webhook-ийн гарын үсгийг шалгахад хэрэгтэй
+app.use(
+  express.json({
+    limit: '15mb',
+    verify: (req, res, buf) => {
+      req.rawBody = buf
+    },
+  })
+)
 
 // ── DB холболтыг хүсэлт бүрийн өмнө баталгаажуулна (serverless-д cold start бүрт, cached) ──
 app.use(async (req, res, next) => {
@@ -42,6 +51,7 @@ app.use('/api/ready', readyRoutes)
 app.use('/api/wrappings', wrappingRoutes)
 app.use('/api/shapes', shapeRoutes)
 app.use('/api/qpay', qpayRoutes)
+app.use('/api/messenger', messengerRoutes)
 
 // ── 404 ──
 app.use((req, res) => res.status(404).json({ error: 'Хаяг олдсонгүй' }))

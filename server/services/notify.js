@@ -99,6 +99,15 @@ async function broadcast(title, lines) {
   })
 }
 
+/* Ерөнхий мэдэгдэл (жишээ нь Messenger bot-оос). lines — HTML-д аюулгүй болгоогүй мөрүүд. */
+export async function notifyAdmin(title, lines = []) {
+  try {
+    await broadcast(title, lines.filter(Boolean).map(esc))
+  } catch (e) {
+    console.error('notifyAdmin:', e.message)
+  }
+}
+
 export async function notifyNewOrder(order) {
   try {
     await broadcast(`🌸 Шинэ захиалга — ${money(order.totalPrice)}`, orderLines(order))
