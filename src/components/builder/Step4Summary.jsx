@@ -68,6 +68,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
 
     setSaving(true)
     setOffline(false)
+    setErrors((x) => ({ ...x, submit: '' }))
     const fullOrder = { ...order, total: grandTotal, deliveryFee }
 
     try {
@@ -77,7 +78,12 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
       trackBeginCheckout({ value: grandTotal, items: toItems(selectedFlowers) })
       // Захиалга үүссэн — QPay төлбөрийн цонх нээнэ
       setShowQpay(true)
-    } catch {
+    } catch (err) {
+      // Сервер хариу өгсөн (жишээ нь үлдэгдэл хүрэлцэхгүй) бол offline руу шилжихгүй — алдааг харуулна
+      if (err?.status && err.status < 500) {
+        setErrors((x) => ({ ...x, submit: err.message }))
+        return
+      }
       // Backend холбогдоогүй бол localStorage-д хадгална (offline fallback — төлбөргүй)
       const id = saveGift({
         flowers: order.flowers,
@@ -449,6 +455,13 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
           </div>
         </div>
       </div>
+
+      {errors.submit && (
+        <div className="mb-4 rounded-xl border border-red-300 bg-red-50/70 px-4 py-3 font-cormorant text-base text-red-600">
+          ⚠ {errors.submit}
+          <span className="block text-sm text-red-500/80 mt-0.5">Цэцгийн сонголтоо өөрчлөөд дахин оролдоно уу.</span>
+        </div>
+      )}
 
       {/* Buttons */}
       <div className="flex flex-col sm:flex-row gap-3 justify-between items-center">

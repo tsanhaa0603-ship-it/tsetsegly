@@ -9,6 +9,16 @@ import { Router } from 'express'
 import Order from '../models/Order.js'
 import { createInvoice, checkPayment } from '../services/qpay.js'
 import { notifyOrderPaid } from '../services/notify.js'
+import { deductStockForOrder } from '../services/stock.js'
+
+/* Үлдэгдэл хасалт амжилтгүй болсон ч төлбөрийн хариуг гацаахгүй */
+async function deductStock(orderId) {
+  try {
+    await deductStockForOrder(orderId)
+  } catch (e) {
+    console.error('Үлдэгдэл хасахад алдаа:', orderId, e.message)
+  }
+}
 
 const router = Router()
 
@@ -20,7 +30,10 @@ async function markPaid(orderId, paidAmount) {
     { paymentStatus: 'paid', paidAmount, paidAt: new Date() },
     { new: true }
   ).select('-photos')
-  if (order) await notifyOrderPaid(order)
+  if (order) {
+    await deductStock(order._id)
+    await notifyOrderPaid(order)
+  }
   return order
 }
 

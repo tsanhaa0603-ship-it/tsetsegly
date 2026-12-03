@@ -11,15 +11,20 @@ function needsBorder(hex) {
   return /^#?(F|E)/i.test(hex || '')
 }
 
-export default function Step1Flowers({ catalog, selected, onChange, onNext }) {
+export default function Step1Flowers({ catalog: fullCatalog, selected, onChange, onNext }) {
+  // Дууссан өнгийг нууна; бүх өнгө нь дууссан цэцгийг ангиллаас хасна.
+  // Үнэ/нэрийг (flat, calcTotal) бүтэн каталогоос авна — сагсанд байгаа нь алдагдахгүй.
+  const catalog = (fullCatalog || [])
+    .map((f) => ({ ...f, colors: (f.colors || []).filter((c) => c.available !== false) }))
+    .filter((f) => f.colors.length > 0)
   const [pickedKey, setPickedKey] = useState(null)
-  const activeKey = pickedKey || catalog?.[0]?.key || null
+  const activeKey = (catalog.some((f) => f.key === pickedKey) && pickedKey) || catalog[0]?.key || null
   const setActiveKey = setPickedKey
 
   const totalSelected = Object.values(selected).reduce((a, b) => a + b, 0)
-  const grandTotal = calcTotal(selected, catalog)
-  const flat = flattenCatalog(catalog)
-  const active = catalog?.find((f) => f.key === activeKey)
+  const grandTotal = calcTotal(selected, fullCatalog)
+  const flat = flattenCatalog(fullCatalog)
+  const active = catalog.find((f) => f.key === activeKey)
 
   function typeCount(flowerKey) {
     return (catalog?.find((f) => f.key === flowerKey)?.colors || []).reduce(
@@ -28,16 +33,25 @@ export default function Step1Flowers({ catalog, selected, onChange, onNext }) {
     )
   }
 
+  // Сонгох боломжтой дээд тоо (үлдэгдэл хянадаг бол)
+  const maxOf = (vKey) => (typeof flat[vKey]?.stock === 'number' ? flat[vKey].stock : Infinity)
+
+  // Сагсанд байгаа ч үлдэгдлээс хэтэрсэн (жишээ нь бэлэн баглаанаас ирсэн) цэцгүүд
+  const overStock = Object.entries(selected)
+    .filter(([vKey, qty]) => flat[vKey] && (qty > maxOf(vKey) || !flat[vKey].available))
+    .map(([vKey]) => ({ vKey, name: flat[vKey].name, stock: flat[vKey].available ? flat[vKey].stock : 0 }))
+
   function adjust(vKey, delta) {
     const cur = selected[vKey] || 0
-    const next = Math.max(0, cur + delta)
+    const next = Math.max(0, Math.min(cur + delta, delta > 0 ? maxOf(vKey) : Infinity))
+    if (next === cur && delta > 0) return
     const updated = { ...selected }
     if (next === 0) delete updated[vKey]
     else updated[vKey] = next
     onChange(updated)
   }
 
-  if (!catalog?.length) {
+  if (!catalog.length) {
     return <div className="text-center py-16 font-cormorant text-ink/40 animate-pulse">Цэцгүүд ачааллаж байна…</div>
   }
 
@@ -104,6 +118,9 @@ export default function Step1Flowers({ catalog, selected, onChange, onNext }) {
               const vKey = variantKey(active.key, c.key)
               const qty = selected[vKey] || 0
               const picked = qty > 0
+              const stock = typeof c.stock === 'number' ? c.stock : null
+              const soldOut = stock !== null && stock <= 0
+              const atMax = stock !== null && qty >= stock
               return (
                 <div
                   key={c.key}
@@ -120,7 +137,7 @@ export default function Step1Flowers({ catalog, selected, onChange, onNext }) {
                       <img
                         src={c.image}
                         alt={c.name}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${soldOut ? 'grayscale opacity-50' : ''}`}
                         loading="lazy"
                       />
                     ) : (
@@ -135,6 +152,12 @@ export default function Step1Flowers({ catalog, selected, onChange, onNext }) {
                         {qty}
                       </div>
                     )}
+                    {soldOut && (
+                      <div className="absolute inset-x-0 bottom-0 py-1.5 text-center font-cormorant text-sm tracking-widest uppercase text-cream"
+                        style={{ background: 'rgba(42,36,30,0.72)' }}>
+                        Дууссан
+                      </div>
+                    )}
                     {/* Color dot */}
                     <span className="absolute top-2 left-2 w-4 h-4 rounded-full shadow-sm"
                       style={{ background: c.hex, border: '1.5px solid rgba(255,255,255,0.8)' }} />
@@ -143,7 +166,15 @@ export default function Step1Flowers({ catalog, selected, onChange, onNext }) {
                   {/* Info */}
                   <div className="p-3">
                     <p className="font-playfair text-base text-ink leading-tight min-h-[2.5rem]">{c.name}</p>
-                    <p className="font-cormorant text-lg font-medium mb-2.5" style={{ color: '#8A6E2F' }}>{fmt(c.price)}</p>
+                    <div className="flex items-baseline justify-between gap-2 mb-2.5">
+                      <p className="font-cormorant text-lg font-medium" style={{ color: '#8A6E2F' }}>{fmt(c.price)}</p>
+                      {stock !== null && (
+                        <p className={`font-cormorant text-xs whitespace-nowrap ${
+                          soldOut ? 'text-red-500/80' : stock <= 5 ? 'text-amber-600' : 'text-ink/45'}`}>
+                          Үлдэгдэл: {Math.max(0, stock)} ш
+                        </p>
+                      )}
+                    </div>
 
                     {/* Stepper / Add */}
                     {picked ? (
@@ -156,10 +187,17 @@ export default function Step1Flowers({ catalog, selected, onChange, onNext }) {
                         <span className="font-playfair text-xl text-ink font-medium w-8 text-center">{qty}</span>
                         <button
                           onClick={() => adjust(vKey, +1)}
-                          className="w-9 h-9 rounded-full text-cream flex items-center justify-center text-xl leading-none hover:opacity-85 active:scale-95 transition-all shadow-sm"
+                          disabled={atMax}
+                          title={atMax ? 'Үлдэгдэл хүрэлцэхгүй' : undefined}
+                          className={`w-9 h-9 rounded-full text-cream flex items-center justify-center text-xl leading-none transition-all shadow-sm ${
+                            atMax ? 'opacity-30 cursor-not-allowed' : 'hover:opacity-85 active:scale-95'}`}
                           style={{ background: 'linear-gradient(135deg, #C9A961, #8A6E2F)' }}
                           aria-label="Нэмэх"
                         >+</button>
+                      </div>
+                    ) : soldOut ? (
+                      <div className="w-full py-2 rounded-xl font-cormorant text-sm tracking-widest uppercase text-center text-ink/35 border-2 border-ink/10 cursor-not-allowed">
+                        Дууссан
                       </div>
                     ) : (
                       <button
@@ -206,9 +244,25 @@ export default function Step1Flowers({ catalog, selected, onChange, onNext }) {
         </div>
       )}
 
+      {overStock.length > 0 && (
+        <div className="rounded-xl border border-red-200 bg-red-50/70 px-4 py-3 mb-2 font-cormorant text-base text-red-600">
+          ⚠ Үлдэгдэл хүрэлцэхгүй:{' '}
+          {overStock.map((o) => `${o.name} (үлдэгдэл ${Math.max(0, o.stock ?? 0)})`).join(', ')}
+          <button onClick={() => {
+            const fixed = { ...selected }
+            for (const o of overStock) {
+              const cap = Math.max(0, o.stock ?? 0)
+              if (cap > 0) fixed[o.vKey] = cap
+              else delete fixed[o.vKey]
+            }
+            onChange(fixed)
+          }} className="ml-2 underline text-red-700 hover:text-red-800">Тохируулах</button>
+        </div>
+      )}
+
       <WizardNav
         onNext={() => { trackBeginBuild(); onNext() }}
-        nextDisabled={totalSelected === 0}
+        nextDisabled={totalSelected === 0 || overStock.length > 0}
         nextLabel="Боолт сонгох →"
       />
     </div>

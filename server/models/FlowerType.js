@@ -7,6 +7,8 @@ const ColorSchema = new mongoose.Schema(
     hex: String,
     image: { type: String, default: '' },
     price: { type: Number, default: 0 },
+    available: { type: Boolean, default: true }, // false = admin нуусан (вэб дээр харагдахгүй)
+    stock: { type: Number, default: null },      // үлдэгдэл ширхэг; null = хянахгүй (хязгааргүй)
   },
   { _id: false }
 )

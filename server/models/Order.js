@@ -72,6 +72,7 @@ const OrderSchema = new mongoose.Schema(
     qpayInvoiceId: { type: String, default: '' },   // QPay-ийн буцаасан invoice_id
     paidAmount: { type: Number, default: 0 },        // бодитоор төлөгдсөн дүн
     paidAt: { type: Date, default: null },           // төлбөр баталгаажсан огноо
+    stockDeducted: { type: Boolean, default: false }, // цэцгийн үлдэгдлээс хассан эсэх (давхар хасахгүй)
   },
   { timestamps: true }
 )

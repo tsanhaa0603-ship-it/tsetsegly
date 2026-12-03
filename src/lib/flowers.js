@@ -162,6 +162,8 @@ export function flattenCatalog(catalog) {
         hex: c.hex,
         price: c.price,
         image: c.image || '',
+        stock: typeof c.stock === 'number' ? c.stock : null, // null = хязгааргүй
+        available: c.available !== false,
       }
     }
   }

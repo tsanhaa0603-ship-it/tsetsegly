@@ -2,6 +2,7 @@ import { Router } from 'express'
 import Order from '../models/Order.js'
 import auth from '../middleware/auth.js'
 import { notifyNewOrder } from '../services/notify.js'
+import { findShortages } from '../services/stock.js'
 
 const router = Router()
 const STATUS_FLOW = ['new', 'preparing', 'ready', 'delivered']
@@ -17,8 +18,15 @@ router.post('/', async (req, res) => {
     if (!d.zone || !d.address || !d.recipientPhone) {
       return res.status(400).json({ error: 'Хүргэлтийн бүс, хаяг, хүлээн авагчийн утас шаардлагатай' })
     }
+    const flowers = Array.isArray(b.flowers) ? b.flowers : []
+    // Үлдэгдэл хүрэлцэх эсэхийг шалгана
+    const shortages = await findShortages(flowers)
+    if (shortages.length) {
+      const list = shortages.map((s) => `${s.name} (үлдэгдэл ${s.stock})`).join(', ')
+      return res.status(409).json({ error: `Үлдэгдэл хүрэлцэхгүй: ${list}`, shortages })
+    }
     const order = await Order.create({
-      flowers: Array.isArray(b.flowers) ? b.flowers : [],
+      flowers,
       bouquetShape: b.bouquetShape || '',
       wrapType: ['simple', 'fancy'].includes(b.wrapType) ? b.wrapType : '',
       wrapping: b.wrapping || '',

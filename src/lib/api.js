@@ -66,7 +66,13 @@ export async function createOrder(payload) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   })
-  if (!res.ok) throw new Error('Захиалга илгээхэд алдаа гарлаа')
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    const err = new Error(body.error || 'Захиалга илгээхэд алдаа гарлаа')
+    err.status = res.status
+    err.shortages = body.shortages || []
+    throw err
+  }
   return res.json()
 }
 
@@ -166,12 +172,23 @@ export async function updateOrderStatus(id, status) {
 
 /* ── Цэцгийн каталог ── */
 /* GET /api/flowers — public каталог. Амжилтгүй бол DEFAULT_CATALOG. */
+/* Зураггүй өнгөнд анхдагч каталогийн зургийг тавина (сервер шинэчлэгдээгүй үед ч зураг гарна) */
+function withDefaultImages(catalog) {
+  const defaults = flattenCatalog(DEFAULT_CATALOG)
+  return catalog.map((f) => ({
+    ...f,
+    colors: (f.colors || []).map((c) =>
+      c.image ? c : { ...c, image: defaults[`${f.key}:${c.key}`]?.image || '' }
+    ),
+  }))
+}
+
 export async function fetchFlowers() {
   try {
     const res = await fetch(`${API}/api/flowers`)
     if (!res.ok) return DEFAULT_CATALOG
     const data = await res.json()
-    return Array.isArray(data) && data.length ? data : DEFAULT_CATALOG
+    return Array.isArray(data) && data.length ? withDefaultImages(data) : DEFAULT_CATALOG
   } catch {
     return DEFAULT_CATALOG
   }
@@ -190,6 +207,27 @@ export async function updateFlowerType(key, payload) {
   }
   if (!res.ok) throw new Error('Шинэчлэхэд алдаа гарлаа')
   return res.json()
+}
+
+/* POST /api/flowers — admin: шинэ цэцгийн төрөл */
+export async function createFlowerType(payload) {
+  const res = await fetch(`${API}/api/flowers`, {
+    method: 'POST',
+    headers: { ...authHeader(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (res.status === 401) { clearToken(); throw new AuthError() }
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(body.error || 'Нэмэхэд алдаа гарлаа')
+  return body
+}
+
+/* DELETE /api/flowers/:key — admin: цэцгийн төрөл устгах */
+export async function deleteFlowerType(key) {
+  const res = await fetch(`${API}/api/flowers/${key}`, { method: 'DELETE', headers: authHeader() })
+  if (res.status === 401) { clearToken(); throw new AuthError() }
+  if (!res.ok) throw new Error('Устгахад алдаа гарлаа')
+  return true
 }
 
 /* ── Бэлэн баглаа ── */
