@@ -11,7 +11,7 @@ export const CITY_DELIVERY_FEE = 10000
 
 /* Улаанбаатарын хүргэлтийн бүсүүд.
    Үнэ бүх дүүрэгт ижил, зөвхөн хүрэх хугацаа нь ялгаатай. */
-import { PROMO, isPromoActive } from './promo'
+import { PROMO, isPromoActive } from './promo.js' // .js — tools/prerender-seo.mjs нь Node-оор шууд уншдаг
 
 export const DELIVERY_ZONES = [
   { id: 'sukhbaatar',       name: 'Сүхбаатар',      fee: CITY_DELIVERY_FEE, eta: '1–2 цаг', order: 1 },
