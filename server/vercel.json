@@ -1,5 +1,10 @@
 {
   "version": 2,
-  "builds": [{ "src": "index.js", "use": "@vercel/node" }],
-  "routes": [{ "src": "/(.*)", "dest": "index.js" }]
+  "builds": [{ "src": "index.js", "use": "@vercel/node", "config": { "maxDuration": 60 } }],
+  "routes": [{ "src": "/(.*)", "dest": "index.js" }],
+  "crons": [
+    { "path": "/api/social/cron/daily", "schedule": "0 1 * * *" },
+    { "path": "/api/social/cron/finalize", "schedule": "30 1 * * *" },
+    { "path": "/api/social/cron/weekly", "schedule": "15 1 * * 1" }
+  ]
 }

@@ -10,6 +10,7 @@ import wrappingRoutes from './routes/wrappings.js'
 import shapeRoutes from './routes/shapes.js'
 import qpayRoutes from './routes/qpay.js'
 import messengerRoutes from './routes/messenger.js'
+import socialRoutes from './routes/social.js'
 
 const app = express()
 
@@ -52,6 +53,7 @@ app.use('/api/wrappings', wrappingRoutes)
 app.use('/api/shapes', shapeRoutes)
 app.use('/api/qpay', qpayRoutes)
 app.use('/api/messenger', messengerRoutes)
+app.use('/api/social', socialRoutes)
 
 // ── 404 ──
 app.use((req, res) => res.status(404).json({ error: 'Хаяг олдсонгүй' }))

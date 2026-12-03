@@ -22,6 +22,7 @@ import {
 } from '../services/messenger.js'
 import { generateReply } from '../services/botBrain.js'
 import { notifyAdmin } from '../services/notify.js'
+import { handleComment } from '../services/social.js'
 
 const router = Router()
 const HISTORY_LIMIT = 20
@@ -189,6 +190,33 @@ router.post('/webhook', async (req, res) => {
       if (!msg) continue
       if (msg.is_echo) tasks.push(handleEcho(ev.recipient?.id, msg, channel))
       else tasks.push(handleIncoming(ev.sender?.id, msg, channel))
+    }
+    // Постын коммент: Page → field "feed", Instagram → field "comments"
+    for (const ch of entry.changes || []) {
+      const v = ch.value || {}
+      if (channel === 'messenger' && ch.field === 'feed' && v.item === 'comment' && v.verb === 'add') {
+        tasks.push(
+          handleComment({
+            channel: 'facebook',
+            commentId: v.comment_id,
+            text: v.message,
+            fromId: v.from?.id,
+            username: v.from?.name,
+            ownId: entry.id,
+          })
+        )
+      } else if (channel === 'instagram' && ch.field === 'comments') {
+        tasks.push(
+          handleComment({
+            channel: 'instagram',
+            commentId: v.id,
+            text: v.text,
+            fromId: v.from?.id,
+            username: v.from?.username,
+            ownId: entry.id,
+          })
+        )
+      }
     }
   }
 
