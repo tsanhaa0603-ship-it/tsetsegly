@@ -29,7 +29,7 @@ export function normalizeMessages(messages) {
 /* system — system prompt, messages — [{ role, text }]
    Буцаах: Claude-ийн хариу текст */
 export async function askClaude(system, messages, { maxTokens = 600 } = {}) {
-  const key = process.env.ANTHROPIC_API_KEY
+  const key = (process.env.ANTHROPIC_API_KEY || '').trim()
   if (!key) throw new Error('ANTHROPIC_API_KEY тохируулаагүй байна')
 
   const res = await fetch(API_URL, {
@@ -40,7 +40,7 @@ export async function askClaude(system, messages, { maxTokens = 600 } = {}) {
       'content-type': 'application/json',
     },
     body: JSON.stringify({
-      model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
+      model: (process.env.ANTHROPIC_MODEL || '').trim() || DEFAULT_MODEL,
       max_tokens: maxTokens,
       system,
       messages: normalizeMessages(messages),
@@ -50,7 +50,12 @@ export async function askClaude(system, messages, { maxTokens = 600 } = {}) {
 
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    throw new Error(`Claude API ${res.status}: ${data?.error?.message || 'алдаа'}`)
+    // Түлхүүрийн хэлбэрийг (нууцыг задруулахгүйгээр) тайлбарлана
+    const hint =
+      res.status === 401
+        ? ` [түлхүүр: ${key.length} тэмдэгт, "sk-ant-"-ээр эхэлсэн эсэх: ${key.startsWith('sk-ant-')}]`
+        : ''
+    throw new Error(`Claude API ${res.status}: ${data?.error?.message || 'алдаа'}${hint}`)
   }
   return (data.content || [])
     .filter((b) => b.type === 'text')
