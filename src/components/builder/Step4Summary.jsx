@@ -3,6 +3,7 @@ import { DEFAULT_WRAPPINGS as WRAPPINGS } from '../../lib/wrappings'
 import { RIBBONS } from './Step3Ribbon'
 import { SHAPES, ShapeSVG } from './BouquetShapes'
 import { saveGift, giftUrl } from '../../lib/giftStore'
+import { findWrapType } from '../../lib/wrapTypes'
 import { createOrder, buildOrderPayload } from '../../lib/api'
 import { flattenCatalog, calcTotal } from '../../lib/flowers'
 import { calcDeliveryFee, findZone, findSlot, formatDate } from '../../lib/delivery'
@@ -33,7 +34,9 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
   const wrappingItem = wrapList.find((w) => w.id === order.wrapping)
   const ribbonItem = RIBBONS.find((r) => r.id === order.ribbon)
   const wrappingCost = wrappingItem?.price || 0
-  const subtotal = flowerTotal + wrappingCost
+  const wrapTypeItem = findWrapType(order.wrapType)
+  const wrapTypeCost = wrapTypeItem?.price || 0
+  const subtotal = flowerTotal + wrappingCost + wrapTypeCost
 
   const dv = order.delivery || {}
   const zoneItem = findZone(dv.zone)
@@ -79,6 +82,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
       const id = saveGift({
         flowers: order.flowers,
         shape: order.shape,
+        wrapType: order.wrapType,
         wrapping: order.wrapping,
         ribbon: order.ribbon,
         name: order.name,
@@ -273,10 +277,21 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
           )
         })()}
 
+        {/* Боолтын төрөл */}
+        {wrapTypeItem && (
+          <div className="px-5 py-4 border-b border-gold-light/60 flex items-center justify-between">
+            <div>
+              <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-0.5">Боолтын төрөл</p>
+              <p className="font-cormorant text-base text-ink">{wrapTypeItem.name}</p>
+            </div>
+            <span className="font-cormorant text-base text-gold-dark">{fmt(wrapTypeCost)}</span>
+          </div>
+        )}
+
         {/* Wrapping */}
         <div className="px-5 py-4 border-b border-gold-light/60 flex items-center justify-between">
           <div>
-            <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-0.5">Боолт</p>
+            <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-0.5">Боолтын цаас</p>
             <p className="font-cormorant text-base text-ink">{wrappingItem?.name}</p>
           </div>
           <span className="font-cormorant text-base text-gold-dark">{fmt(wrappingCost)}</span>

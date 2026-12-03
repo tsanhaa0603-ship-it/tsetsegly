@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import WizardNav from './WizardNav'
 import { ShapeSVG } from './BouquetShapes'
-import { DEFAULT_SHAPES } from '../../lib/shapes'
+import { WRAP_TYPES, findWrapType } from '../../lib/wrapTypes'
 import { DEFAULT_WRAPPINGS, WRAP_CATEGORIES } from '../../lib/wrappings'
 
 function fmt(n) {
@@ -27,8 +27,8 @@ function WrapVisual({ wrap, className = '', fallbackClassName = '' }) {
 }
 
 /* ─── Live Preview Panel ─── */
-function LivePreview({ shapeId, wrappingId, wrappings, shapes }) {
-  const shape = shapes.find((s) => s.id === shapeId)
+function LivePreview({ typeId, wrappingId, wrappings }) {
+  const type = findWrapType(typeId)
   const wrap = wrappings.find((w) => w.id === wrappingId)
 
   return (
@@ -43,32 +43,21 @@ function LivePreview({ shapeId, wrappingId, wrappings, shapes }) {
       </div>
 
       <div className="flex-1 flex items-center justify-center px-4 py-6">
-        {shapeId ? (
-          <ShapeSVG
-            id={shapeId}
-            design={shape?.design}
-            bloom="#DDACAB"
-            wrap={wrap?.svgWrap ?? '#EFE5D0'}
-            ribbon="#C9A961"
-            style={{ width: 120, height: 150 }}
-          />
-        ) : (
-          <div className="flex flex-col items-center gap-2 text-ink/20">
-            <svg viewBox="0 0 80 100" style={{ width: 100, height: 125 }}>
-              <ellipse cx="40" cy="38" rx="26" ry="23" fill="currentColor" />
-              <path d="M30 61 L50 61 L46 91 L34 91 Z" fill="currentColor" opacity="0.5" />
-            </svg>
-            <p className="font-cormorant text-xs text-center">Хэлбэр сонгоно уу</p>
-          </div>
-        )}
+        <ShapeSVG
+          id="round"
+          bloom="#DDACAB"
+          wrap={wrap?.svgWrap ?? '#EFE5D0'}
+          ribbon="#C9A961"
+          style={{ width: 120, height: 150 }}
+        />
       </div>
 
       <div className="px-4 pb-4 flex flex-col gap-2">
-        {shapeId && (
+        {type && (
           <div className="flex items-center gap-2 rounded-lg px-3 py-1.5" style={{ background: 'rgba(201,169,97,0.1)' }}>
             <span className="text-gold-dark text-xs">◆</span>
-            <span className="font-cormorant text-sm text-ink/70">{shape?.name}</span>
-            <span className="font-cormorant text-xs text-ink/35 ml-auto">{shape?.en}</span>
+            <span className="font-cormorant text-sm text-ink/70">{type.name}</span>
+            <span className="font-cormorant text-xs text-ink/35 ml-auto">+{fmt(type.price)}</span>
           </div>
         )}
         {wrap && (
@@ -81,7 +70,7 @@ function LivePreview({ shapeId, wrappingId, wrappings, shapes }) {
             <span className="font-cormorant text-xs text-ink/35 ml-auto flex-shrink-0">+{fmt(wrap.price)}</span>
           </div>
         )}
-        {!shapeId && !wrappingId && (
+        {!typeId && !wrappingId && (
           <p className="font-cormorant text-xs text-ink/30 text-center tracking-wide">
             Сонголтоо хийснээр<br />урьдчилан харагдана
           </p>
@@ -93,12 +82,11 @@ function LivePreview({ shapeId, wrappingId, wrappings, shapes }) {
 
 /* ─── Main Component ─── */
 export default function Step2Wrapping({
-  selectedShape, onChangeShape, selected, onChange, onNext, onPrev, wrappings, shapes,
+  selectedType, onChangeType, selected, onChange, onNext, onPrev, wrappings,
 }) {
   const catalog = wrappings?.length ? wrappings : DEFAULT_WRAPPINGS
-  const shapeList = shapes?.length ? shapes : DEFAULT_SHAPES
   const [cat, setCat] = useState('all')
-  const canProceed = selectedShape && selected
+  const canProceed = selectedType && selected
 
   // Идэвхтэй ангиллын боолтууд
   const visible = cat === 'all' ? catalog : catalog.filter((w) => w.category === cat)
@@ -115,44 +103,36 @@ export default function Step2Wrapping({
         {/* Left column */}
         <div className="flex-1 min-w-0 flex flex-col gap-8">
 
-          {/* ── Section 1: Shape ── */}
+          {/* ── Section 1: Боолтын төрөл ── */}
           <div>
             <div className="mb-4">
-              <h2 className="font-playfair italic text-2xl text-ink">Баглааны хэлбэр</h2>
-              <p className="font-cormorant text-ink/50 mt-0.5">Баглаагаа яаж зохиолгохыг сонгоно уу</p>
+              <h2 className="font-playfair italic text-2xl text-ink">Боолтын төрөл</h2>
+              <p className="font-cormorant text-ink/50 mt-0.5">Баглаагаа хэрхэн боолгохыг сонгоно уу</p>
             </div>
 
-            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
-              {shapeList.map((shape) => {
-                const active = selectedShape === shape.id
+            <div className="grid grid-cols-2 gap-3 max-w-md">
+              {WRAP_TYPES.map((t) => {
+                const active = selectedType === t.id
                 return (
                   <button
-                    key={shape.id}
-                    onClick={() => onChangeShape(shape.id)}
-                    className={`group relative rounded-xl border transition-all duration-200 overflow-hidden flex flex-col items-center pt-3 pb-2.5 px-1 ${
+                    key={t.id}
+                    onClick={() => onChangeType(t.id)}
+                    className={`relative rounded-xl border text-left px-4 py-3.5 transition-all duration-200 ${
                       active
-                        ? 'border-gold-mid shadow-md shadow-gold-mid/25 scale-[1.03]'
-                        : 'border-gold-light/50 hover:border-gold-mid/50 hover:scale-[1.01]'
+                        ? 'border-gold-mid shadow-md shadow-gold-mid/25 scale-[1.02]'
+                        : 'border-gold-light/50 hover:border-gold-mid/50'
                     }`}
                     style={{ background: active ? 'linear-gradient(160deg, #FFFDF8, #FEF6E4)' : '#FDFAF5' }}
                   >
                     {active && (
-                      <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full flex items-center justify-center text-[8px] text-cream z-10"
+                      <div className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center text-[10px] text-cream"
                         style={{ background: 'linear-gradient(135deg, #C9A961, #8A6E2F)' }}>
                         ✓
                       </div>
                     )}
-                    <ShapeSVG
-                      id={shape.id}
-                      design={shape.design}
-                      bloom={active ? '#D4948E' : '#CDAAAA'}
-                      wrap={active ? '#E0D0B8' : '#DDD4C2'}
-                      ribbon={active ? '#C9A961' : '#C9A96180'}
-                      style={{ width: 52, height: 65 }}
-                    />
-                    <p className={`font-playfair text-xs mt-1.5 text-center leading-tight ${active ? 'text-ink' : 'text-ink/60'}`}>
-                      {shape.name}
-                    </p>
+                    <p className={`font-playfair text-base leading-tight ${active ? 'text-ink' : 'text-ink/70'}`}>{t.name}</p>
+                    <p className="font-cormorant text-xs text-ink/45 mt-0.5">{t.desc}</p>
+                    <p className="font-cormorant text-sm mt-1.5" style={{ color: '#8A6E2F' }}>+{fmt(t.price)}</p>
                   </button>
                 )
               })}
@@ -239,7 +219,7 @@ export default function Step2Wrapping({
           <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-2 text-center lg:hidden">
             Урьдчилан харах
           </p>
-          <LivePreview shapeId={selectedShape} wrappingId={selected} wrappings={catalog} shapes={shapeList} />
+          <LivePreview typeId={selectedType} wrappingId={selected} wrappings={catalog} />
         </div>
       </div>
 

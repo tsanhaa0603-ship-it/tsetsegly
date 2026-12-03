@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { SHAPES } from '../builder/BouquetShapes'
 import { DEFAULT_WRAPPINGS as WRAPPINGS } from '../../lib/wrappings'
 import { RIBBONS } from '../builder/Step3Ribbon'
+import { findWrapType } from '../../lib/wrapTypes'
 import { giftUrl } from '../../lib/giftStore'
 import { STATUSES, getStatus, formatTugrik, formatDate } from '../../lib/orderStatus'
 import { findZone, findSlot, formatDate as formatDeliveryDate } from '../../lib/delivery'
@@ -98,7 +99,8 @@ export default function OrderDetailModal({ order, onClose, onStatusChange }) {
 
           {/* Bouquet details */}
           <div className="mb-5">
-            <Row label="Хэлбэр">{shape?.name || '—'}</Row>
+            {order.bouquetShape && <Row label="Хэлбэр">{shape?.name || '—'}</Row>}
+            <Row label="Боолтын төрөл">{findWrapType(order.wrapType)?.name || '—'}</Row>
             <Row label="Боолт">{wrap?.name || '—'}</Row>
             <Row label="Туузаа">
               {ribbon ? (

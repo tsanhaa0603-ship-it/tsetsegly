@@ -35,6 +35,7 @@ const OrderSchema = new mongoose.Schema(
     // ── Баглааны бүрэлдэхүүн ──
     flowers: { type: [FlowerSchema], default: [] },
     bouquetShape: { type: String, default: '' },
+    wrapType: { type: String, default: '' }, // 'simple' | 'fancy'
     wrapping: { type: String, default: '' },
     ribbon: { type: String, default: '' },
 

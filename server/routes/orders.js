@@ -20,6 +20,7 @@ router.post('/', async (req, res) => {
     const order = await Order.create({
       flowers: Array.isArray(b.flowers) ? b.flowers : [],
       bouquetShape: b.bouquetShape || '',
+      wrapType: ['simple', 'fancy'].includes(b.wrapType) ? b.wrapType : '',
       wrapping: b.wrapping || '',
       ribbon: b.ribbon || '',
       nfcText: b.nfcText || '',

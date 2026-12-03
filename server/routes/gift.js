@@ -14,6 +14,7 @@ router.get('/:id', async (req, res) => {
       id: o._id,
       flowers: o.flowers,
       bouquetShape: o.bouquetShape,
+      wrapType: o.wrapType,
       wrapping: o.wrapping,
       ribbon: o.ribbon,
       senderName: o.customerName,

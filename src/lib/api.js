@@ -33,6 +33,7 @@ export function buildOrderPayload(order, catalog = DEFAULT_CATALOG) {
   return {
     flowers,
     bouquetShape: order.shape || '',
+    wrapType: order.wrapType || '',
     wrapping: order.wrapping || '',
     ribbon: order.ribbon || '',
     nfcText: g.nfcText || '',
@@ -408,6 +409,7 @@ export function normalizeGift(raw) {
   return {
     flowers,
     shape: raw.bouquetShape || raw.shape || null,
+    wrapType: raw.wrapType || null,
     wrapping: raw.wrapping || null,
     ribbon: raw.ribbon || null,
     senderName: raw.senderName || raw.customerName || raw.name || '',

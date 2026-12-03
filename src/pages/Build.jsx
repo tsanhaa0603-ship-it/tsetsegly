@@ -10,6 +10,7 @@ import { fetchFlowers, fetchWrappings, fetchShapes } from '../lib/api'
 import { DEFAULT_CATALOG, calcTotal } from '../lib/flowers'
 import { DEFAULT_WRAPPINGS } from '../lib/wrappings'
 import { DEFAULT_SHAPES } from '../lib/shapes'
+import { wrapTypePrice } from '../lib/wrapTypes'
 
 const TOTAL_STEPS = 5
 
@@ -32,7 +33,8 @@ export default function Build() {
   }, [])
   const [order, setOrder] = useState(() => ({
     flowers: preset?.flowers || {},  // { 'flowerKey:colorKey': qty }
-    shape: preset?.shape || null,    // bouquet shape id
+    shape: preset?.shape || null,    // bouquet shape id (бэлэн баглаанаас)
+    wrapType: preset?.wrapType || null, // боолтын төрөл: 'simple' | 'fancy'
     wrapping: preset?.wrapping || null, // wrapping id
     ribbon: preset?.ribbon || null,  // ribbon id
     name: '',
@@ -65,7 +67,8 @@ export default function Build() {
   // Хүргэлт үнэгүй болох босгыг шалгахад цэцэг + боолтын дүн хэрэгтэй
   const subtotal =
     calcTotal(order.flowers, catalog) +
-    (wrappings.find((w) => w.id === order.wrapping)?.price || 0)
+    (wrappings.find((w) => w.id === order.wrapping)?.price || 0) +
+    wrapTypePrice(order.wrapType)
 
   const next = () => setStep((s) => Math.min(s + 1, TOTAL_STEPS))
   const prev = () => setStep((s) => Math.max(s - 1, 1))
@@ -102,12 +105,11 @@ export default function Build() {
           )}
           {step === 2 && (
             <Step2Wrapping
-              selectedShape={order.shape}
-              onChangeShape={(shape) => setOrder((o) => ({ ...o, shape }))}
+              selectedType={order.wrapType}
+              onChangeType={(wrapType) => setOrder((o) => ({ ...o, wrapType }))}
               selected={order.wrapping}
               onChange={(wrapping) => setOrder((o) => ({ ...o, wrapping }))}
               wrappings={wrappings}
-              shapes={shapes}
               onNext={next}
               onPrev={prev}
             />
