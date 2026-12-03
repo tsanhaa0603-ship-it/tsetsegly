@@ -12,8 +12,23 @@ const MAX_LEN = 1900 // Messenger 2000 тэмдэгтийн хязгаартай
 
 /* X-Hub-Signature-256 толгойг rawBody-той тулгаж шалгана.
    META_APP_SECRET тохируулаагүй бол false (хүсэлтийг хүлээж авахгүй). */
+/* Гарын үсэг яагаад таарахгүй байгааг нууц мэдээлэл задруулахгүйгээр тайлбарлана */
+export function signatureDiagnostics(rawBody, header) {
+  const secret = (process.env.META_APP_SECRET || '').trim()
+  const raw = process.env.META_APP_SECRET || ''
+  return {
+    secretSet: Boolean(secret),
+    secretLength: secret.length, // Meta-ийн App secret 32 тэмдэгт байдаг
+    secretHadWhitespace: raw.length !== secret.length,
+    secretLooksLikeAppId: /^\d+$/.test(secret),
+    rawBodyBytes: rawBody ? rawBody.length : 0,
+    headerPresent: Boolean(header),
+    headerFormatOk: /^sha256=[0-9a-f]{64}$/.test(String(header || '')),
+  }
+}
+
 export function verifySignature(rawBody, header) {
-  const secret = process.env.META_APP_SECRET
+  const secret = (process.env.META_APP_SECRET || '').trim()
   if (!secret || !rawBody || !header) return false
   const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody).digest('hex')
   const a = Buffer.from(expected)
