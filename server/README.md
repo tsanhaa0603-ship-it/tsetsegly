@@ -91,6 +91,27 @@ Verify token = `MESSENGER_VERIFY_TOKEN` → subscription: `messages`, `message_e
 Олон нийтэд ажиллуулахын өмнө App Review-д `pages_messaging` эрх хүсэх шаардлагатай
 (түүнээс өмнө зөвхөн App-ийн admin/tester хүмүүст хариулна).
 
+### Пост хийдэг туслах (заавал биш)
+
+Facebook Page + Instagram-д өдөр бүр пост бэлтгэж, Telegram-аар зөвшөөрүүлээд нийтэлнэ.
+
+- **09:00 (УБ)** — Claude өдрийн сэдвээр caption бичнэ, Higgsfield зураг үүсгэнэ → Telegram-д товчтой ноорог ирнэ.
+  ✅ Нийтлэх (FB + IG) · ✍️ Дахин бичих · 🖼 Шинэ зураг · ❌ Алгасах.
+  Ноорог мессежид reply бичвэл caption-ыг тэр заавраар засна (`!`-ээр эхэлбэл яг тэр текст).
+- **Telegram командууд:** `/post` (одоо ноорог), `/post сэдэв`, `/report`, `/help`.
+- **Коммент:** FB/IG постын комментод богино хариулна; гомдол → Telegram-д мэдэгдэж хүнд үлдээнэ (`SOCIAL_COMMENT_MODE`).
+- **Даваа 09:15** — 7 хоногийн тайлан (мессеж, захиалга, пост, like/коммент, Claude-ийн зөвлөмж).
+
+Тохируулах:
+1. Vercel env: `CRON_SECRET`, (заавал биш) `HF_API_KEY_ID`, `HF_API_KEY_SECRET`. Redeploy.
+2. Page token-д `pages_manage_posts`, `instagram_content_publish`, `pages_manage_engagement`,
+   `instagram_manage_comments`, `pages_read_user_content` эрх нэмэгдсэн байх ёстой (Meta App → Use cases).
+3. Webhook талбар: Page → `feed`, Instagram → `comments` subscribe хийнэ.
+4. Telegram webhook-ийг нэг удаа холбоно: `https://<api-домэйн>/api/social/setup?key=<CRON_SECRET>` хөтчөөр нээнэ.
+   (Үүний дараа `getUpdates` ажиллахаа больдог — chat id-гаа өмнө нь олсон байх.)
+
+Cron-ууд `vercel.json`-д: `/api/social/cron/daily`, `/cron/finalize`, `/cron/weekly`.
+
 ### MongoDB Atlas үнэгүй setup
 1. https://www.mongodb.com/cloud/atlas/register дээр бүртгүүлнэ
 2. Free (M0) cluster үүсгэнэ
