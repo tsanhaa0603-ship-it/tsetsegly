@@ -110,6 +110,8 @@ Facebook Page + Instagram-д өдөр бүр пост бэлтгэж, Telegram-�
 4. Telegram webhook-ийг нэг удаа холбоно: `https://<api-домэйн>/api/social/setup?key=<CRON_SECRET>` хөтчөөр нээнэ.
    (Үүний дараа `getUpdates` ажиллахаа больдог — chat id-гаа өмнө нь олсон байх.)
 
+Шалгах: Telegram ботод `/post` гэж бичихэд ноорог ирнэ.
+
 Cron-ууд `vercel.json`-д: `/api/social/cron/daily`, `/cron/finalize`, `/cron/weekly`.
 
 ### MongoDB Atlas үнэгүй setup
