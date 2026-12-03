@@ -39,6 +39,37 @@ export function parseJson(raw) {
   return JSON.parse(m[0])
 }
 
+export const DEFAULT_IMAGE_PROMPT =
+  'Luxury fresh flower bouquet wrapped in cream paper with an antique gold ribbon, soft natural window light, ' +
+  'ivory and warm gold tones, elegant minimal studio background, realistic product photography, no text, no logo, no people'
+
+/* Claude-ийн хариунаас caption, imagePrompt-ыг уян хатан салгана:
+   1) ===CAPTION=== / ===IMAGE=== тэмдэглэгээ, 2) JSON (```json ... ``` эсвэл тасарсан ч),
+   3) аль нь ч биш бол бүх текстийг caption гэж үзнэ. */
+export function parsePostDraft(raw, topic = '') {
+  const text = String(raw || '').replace(/```(?:json)?/gi, '').trim()
+  const fallbackPrompt = DEFAULT_IMAGE_PROMPT
+  const clean = (s) => String(s || '').replace(/^["'\s]+|["'\s]+$/g, '').trim()
+
+  const m = text.match(/=+\s*CAPTION\s*=+([\s\S]*?)(?:=+\s*IMAGE(?:_?PROMPT)?\s*=+([\s\S]*))?$/i)
+  if (m && clean(m[1])) return { caption: clean(m[1]), imagePrompt: clean(m[2]) || fallbackPrompt }
+
+  if (text.startsWith('{') || text.includes('"caption"')) {
+    try {
+      const j = parseJson(text)
+      if (j.caption) return { caption: clean(j.caption), imagePrompt: clean(j.imagePrompt) || fallbackPrompt }
+    } catch {}
+    // Тасарсан JSON — талбаруудыг regex-ээр авна
+    const cap = text.match(/"caption"\s*:\s*"((?:[^"\\]|\\.)*)/)
+    const img = text.match(/"imagePrompt"\s*:\s*"((?:[^"\\]|\\.)*)/)
+    if (cap) {
+      const un = (s) => s.replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\')
+      return { caption: clean(un(cap[1])), imagePrompt: img ? clean(un(img[1])) : fallbackPrompt }
+    }
+  }
+  return { caption: clean(text), imagePrompt: fallbackPrompt }
+}
+
 /* recent — сүүлийн постуудын caption (давтахгүйн тулд)
    → { caption, imagePrompt } */
 export async function writePost({ topic, recent = [] }) {
@@ -58,8 +89,11 @@ ${catalog}
   цөцгий/зааны соёо, алтлаг өнгө аяс; зурагт текст, лого, хүний нүүр БҮҮ оруул.
 - Сүүлийн постуудтай ижил санаа, эхлэл давтахгүй.
 
-Зөвхөн дараах JSON-оор хариул:
-{"caption": "...", "imagePrompt": "..."}`
+Яг дараах хэлбэрээр хариул (өөр тайлбар бичихгүй):
+===CAPTION===
+(caption энд)
+===IMAGE===
+(англи imagePrompt энд)`
 
   const user = [
     `Өнөөдөр: ${todayUB()}`,
@@ -69,9 +103,13 @@ ${catalog}
     .filter(Boolean)
     .join('\n\n')
 
-  const out = parseJson(await askClaude(system, [{ role: 'user', text: user }], { maxTokens: 1200 }))
-  if (!out.caption || !out.imagePrompt) throw new Error('Caption эсвэл imagePrompt дутуу')
-  return { caption: String(out.caption).trim(), imagePrompt: String(out.imagePrompt).trim() }
+  const raw = await askClaude(system, [{ role: 'user', text: user }], { maxTokens: 2000, timeoutMs: 40000 })
+  const out = parsePostDraft(raw, topic)
+  if (!out.caption) {
+    console.error('writePost: caption олдсонгүй. Claude хариу:', String(raw).slice(0, 500))
+    throw new Error('Claude caption буцаасангүй — /post-оор дахин оролдоно уу')
+  }
+  return out
 }
 
 /* Эзний заавраар caption-ыг засна (заавар хоосон бол шинээр бичнэ) */
@@ -86,7 +124,7 @@ ${catalog}
 Өгсөн caption-ыг заавраар засаад ЗӨВХӨН шинэ caption-ы текстийг буцаа (тайлбаргүй).
 Монгол хэлээр, 300–700 тэмдэгт, төгсгөлд hashtag-тай.`
   const user = `Одоогийн caption:\n${caption}\n\nЗаавар: ${instruction || 'Өөр өнцгөөс, илүү сонирхолтой болгож шинээр бич.'}`
-  const out = (await askClaude(system, [{ role: 'user', text: user }], { maxTokens: 900 })).trim()
+  const out = (await askClaude(system, [{ role: 'user', text: user }], { maxTokens: 1200, timeoutMs: 30000 })).trim()
   if (!out) throw new Error('Claude хоосон caption буцаалаа')
   return out
 }

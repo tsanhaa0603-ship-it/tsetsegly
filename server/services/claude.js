@@ -28,7 +28,7 @@ export function normalizeMessages(messages) {
 
 /* system — system prompt, messages — [{ role, text }]
    Буцаах: Claude-ийн хариу текст */
-export async function askClaude(system, messages, { maxTokens = 600 } = {}) {
+export async function askClaude(system, messages, { maxTokens = 600, timeoutMs = TIMEOUT_MS } = {}) {
   const key = (process.env.ANTHROPIC_API_KEY || '').trim()
   if (!key) throw new Error('ANTHROPIC_API_KEY тохируулаагүй байна')
 
@@ -45,7 +45,7 @@ export async function askClaude(system, messages, { maxTokens = 600 } = {}) {
       system,
       messages: normalizeMessages(messages),
     }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   })
 
   const data = await res.json().catch(() => ({}))
