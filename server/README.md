@@ -82,6 +82,8 @@ Facebook Page-ийн Messenger-т Claude-аар хариулдаг bot. Webhook:
 - `auto` горимд эзэн Page inbox-оос гараар хариулбал bot тухайн харилцагчид мөн түр чимээгүй болно.
 - Харилцан ярианы сүүлийн 20 мессеж `conversations` collection-д хадгалагдана.
 
+`META_APP_SECRET` нь 32 тэмдэгттэй (0–9, a–f) байх ёстой. Гарын үсэг таарахгүй бол Vercel Logs дахь `secretLength`-ийг шалгана.
+
 **Meta тохиргоо:** developers.facebook.com → App үүсгэх (Business) → Messenger нэмэх →
 Page-ээ холбож token авах → Webhooks: Callback URL = `https://<api-домэйн>/api/messenger/webhook`,
 Verify token = `MESSENGER_VERIFY_TOKEN` → subscription: `messages`, `message_echoes`.
