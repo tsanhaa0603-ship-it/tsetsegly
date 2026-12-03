@@ -49,6 +49,7 @@ async function callSendApi(body) {
     const t = await res.text().catch(() => '')
     throw new Error(`Send API ${res.status}: ${t.slice(0, 200)}`)
   }
+  return res.json().catch(() => ({}))
 }
 
 /* Урт текстийг догол мөр / өгүүлбэрээр нь хуваана */
@@ -56,24 +57,33 @@ export function splitText(text, max = MAX_LEN) {
   const parts = []
   let rest = String(text || '').trim()
   while (rest.length > max) {
-    let cut = rest.lastIndexOf('\n', max)
-    if (cut < max / 2) cut = rest.lastIndexOf('. ', max)
-    if (cut < max / 2) cut = max
-    parts.push(rest.slice(0, cut + 1).trim())
-    rest = rest.slice(cut + 1).trim()
+    // Мөр шилжилт эсвэл өгүүлбэрийн төгсгөлөөр (тэмдэгтийг нь оруулан) таслана
+    let cut = rest.lastIndexOf('\n', max - 1) + 1
+    if (cut < max / 2) cut = rest.lastIndexOf('. ', max - 2) + 1
+    if (cut < max / 2) cut = max // тохиромжтой газар олдохгүй бол яг хязгаараар
+    parts.push(rest.slice(0, cut).trim())
+    rest = rest.slice(cut).trim()
   }
   if (rest) parts.push(rest)
   return parts
 }
 
-export async function sendText(psid, text) {
-  for (const part of splitText(text)) {
-    await callSendApi({
+const IG_MAX_LEN = 950 // Instagram DM 1000 тэмдэгтийн хязгаартай
+
+/* channel: 'messenger' | 'instagram'. Хоёулаа ижил Send API-аар (Page token) явна.
+   Буцаах: илгээсэн мессежүүдийн message_id (echo-г танихад хэрэглэнэ) */
+export async function sendText(psid, text, channel = 'messenger') {
+  const ids = []
+  const max = channel === 'instagram' ? IG_MAX_LEN : MAX_LEN
+  for (const part of splitText(text, max)) {
+    const r = await callSendApi({
       recipient: { id: psid },
       messaging_type: 'RESPONSE',
       message: { text: part },
     })
+    if (r?.message_id) ids.push(r.message_id)
   }
+  return ids
 }
 
 /* "бичиж байна..." заагч — алдаа гарвал алгасна */
