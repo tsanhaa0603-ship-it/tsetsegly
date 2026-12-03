@@ -17,6 +17,7 @@ import Conversation from '../models/Conversation.js'
 import Order from '../models/Order.js'
 import ReadyBouquet from '../models/ReadyBouquet.js'
 import Setting from '../models/Setting.js'
+import { planFor, upcomingPlan } from '../content/postPlan.js'
 import {
   themeForToday,
   writePost,
@@ -180,6 +181,30 @@ export async function createDraft({ topic, imageHint = '', maxWaitMs = 40000 } =
   return post
 }
 
+/* Өдрийн cron: төлөвлөгөөнд тухайн өдрийн пост байвал түүгээр, үгүй бол ердийн сэдвээр */
+export async function createDailyDraft({ maxWaitMs = 40000, date = new Date() } = {}) {
+  const plan = planFor(date)
+  if (!plan) return createDraft({ maxWaitMs })
+  const { topic, imageHint } = parsePostInput(plan.text)
+  return createDraft({ topic, imageHint, maxWaitMs })
+}
+
+/* Нийтлэгдсэн постуудын жагсаалт (public мэдээлэл) — doc-д бүртгэхэд */
+export async function publishedLog({ days = 30, now = new Date() } = {}) {
+  const since = new Date(now.getTime() - Math.min(Math.max(days, 1), 90) * 24 * 3600 * 1000)
+  const posts = await Post.find({ status: 'published', publishedAt: { $gte: since } }).sort({ publishedAt: -1 }).limit(40).lean()
+  const stats = await Promise.all(posts.map((p) => postStats(p)))
+  return posts.map((p, i) => ({
+    date: p.publishedAt,
+    title: String(p.caption || '').split('\n').find((l) => l.trim()) || '',
+    caption: p.caption,
+    facebook: p.fbPostId ? `https://www.facebook.com/${p.fbPostId}` : '',
+    instagram: Boolean(p.igMediaId),
+    likes: stats[i].fbLikes + stats[i].igLikes,
+    comments: stats[i].fbComments + stats[i].igComments,
+  }))
+}
+
 /* Дуусаагүй зурагтай постуудыг шалгаж ноорог болгоно (cron + /post-ын дараа) */
 export async function finalizePending() {
   const pending = await Post.find({ status: 'generating', hfRequestId: { $ne: '' } })
@@ -301,6 +326,7 @@ const HELP = [
   '',
   '<b>/style дүрэм</b> — бүх постод мөрдөх байнгын дүрэм хадгална',
   '<b>/style</b> — одоогийн дүрмийг харах, <b>/style арилга</b> — устгах',
+  '<b>/plan</b> — ирэх өдрүүдийн пост төлөвлөгөө',
   '<b>/report</b> — 7 хоногийн тайлан',
 ].join('\n')
 
@@ -338,6 +364,14 @@ async function handleMessage(msg) {
     await sendMessage(chatId, '✍️ Пост бэлтгэж байна (~1 мин)…')
     const { topic, imageHint } = parsePostInput(args)
     await createDraft({ topic: topic || undefined, imageHint })
+  } else if (command === '/plan') {
+    const list = upcomingPlan(new Date(), 7)
+    await sendMessage(
+      chatId,
+      list.length
+        ? ['🗓 <b>Ирэх постууд</b> (09:00-д ноорог ирнэ)', ...list.map((p) => `${p.date.slice(5)} — ${esc(p.title)}`)].join('\n')
+        : 'Төлөвлөгөөт пост алга — өдөр бүр долоо хоногийн ердийн сэдвээр ноорог ирнэ.'
+    )
   } else if (command === '/style') {
     if (!args) {
       const cur = await getStyle()
