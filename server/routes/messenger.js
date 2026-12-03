@@ -14,7 +14,12 @@
 ───────────────────────────────────────────────────────────── */
 import { Router } from 'express'
 import Conversation from '../models/Conversation.js'
-import { verifySignature, sendText, sendTyping } from '../services/messenger.js'
+import {
+  verifySignature,
+  signatureDiagnostics,
+  sendText,
+  sendTyping,
+} from '../services/messenger.js'
 import { generateReply } from '../services/botBrain.js'
 import { notifyAdmin } from '../services/notify.js'
 
@@ -135,7 +140,10 @@ async function handleEcho(psid, message) {
    (эс бөгөөс Meta дахин дахин илгээнэ). */
 router.post('/webhook', async (req, res) => {
   if (!verifySignature(req.rawBody, req.get('x-hub-signature-256'))) {
-    console.warn('Messenger webhook: гарын үсэг таарсангүй')
+    console.warn(
+      'Messenger webhook: гарын үсэг таарсангүй',
+      JSON.stringify(signatureDiagnostics(req.rawBody, req.get('x-hub-signature-256')))
+    )
     return res.sendStatus(403)
   }
 
