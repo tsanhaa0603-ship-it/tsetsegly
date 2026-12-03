@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   Facebook Messenger webhook — Claude-аар хариулдаг bot.
+   Facebook Messenger + Instagram DM webhook — Claude-аар хариулдаг bot.
 
    GET  /api/messenger/webhook — Meta-ийн webhook баталгаажуулалт
    POST /api/messenger/webhook — ирсэн мессежүүд
@@ -53,16 +53,25 @@ function messageText(message) {
   return ''
 }
 
+const BOT_MIDS_LIMIT = 50
+const LABEL = { messenger: 'Messenger', instagram: 'Instagram' }
+
+/* DB-ийн түлхүүр: Instagram-ийн id-г "ig:"-ээр ялгана */
+const convKey = (id, channel) => (channel === 'instagram' ? `ig:${id}` : id)
+
 /* Харилцагчаас ирсэн нэг мессежийг боловсруулна */
-async function handleIncoming(psid, message) {
+async function handleIncoming(userId, message, channel) {
   const mid = message.mid
   const text = messageText(message).trim()
   if (!text) return
+  const psid = convKey(userId, channel)
+  const label = LABEL[channel]
 
   // Давхар ирсэн (Meta retry) мессежийг алгасна — атомаар mid нэмнэ
   const conv = await Conversation.findOneAndUpdate(
     { psid, seenMids: { $ne: mid } },
     {
+      $set: { channel },
       $push: {
         seenMids: { $each: [mid], $slice: -SEEN_LIMIT },
         messages: { $each: [{ role: 'user', text }], $slice: -HISTORY_LIMIT },
@@ -79,15 +88,15 @@ async function handleIncoming(psid, message) {
   if (m === 'off') return
   if (m === 'auto' && isPaused(conv)) return
 
-  if (m === 'auto') await sendTyping(psid)
+  if (m === 'auto') await sendTyping(userId)
 
   let result
   try {
     result = await generateReply(conv.messages)
   } catch (e) {
     console.error('Claude хариу үүсгэх алдаа:', e.message)
-    await notifyAdmin('⚠️ Messenger bot хариулж чадсангүй', [
-      `Харилцагч: ${psid}`,
+    await notifyAdmin(`⚠️ ${label} bot хариулж чадсангүй`, [
+      `Харилцагч: ${userId}`,
       `Мессеж: ${text}`,
       `Алдаа: ${e.message}`,
     ])
@@ -96,41 +105,62 @@ async function handleIncoming(psid, message) {
   const { reply, handoff } = result
 
   if (m === 'draft') {
-    await notifyAdmin(handoff ? '🙋 Messenger: хүн хэрэгтэй' : '💬 Messenger: шинэ мессеж', [
-      `Харилцагч: ${psid}`,
+    await notifyAdmin(handoff ? `🙋 ${label}: хүн хэрэгтэй` : `💬 ${label}: шинэ мессеж`, [
+      `Харилцагч: ${userId}`,
       `Бичсэн: ${text}`,
       `Bot-ын санал болгох хариу: ${reply}`,
-      'Page inbox-оос өөрөө хариулна уу.',
+      `${label} inbox-оос өөрөө хариулна уу.`,
     ])
     return
   }
 
   // auto горим
-  await sendText(psid, reply)
+  const sentIds = await sendText(userId, reply, channel)
   const update = {
-    $push: { messages: { $each: [{ role: 'assistant', text: reply }], $slice: -HISTORY_LIMIT } },
+    $push: {
+      messages: { $each: [{ role: 'assistant', text: reply }], $slice: -HISTORY_LIMIT },
+      botMids: { $each: sentIds, $slice: -BOT_MIDS_LIMIT },
+    },
   }
   if (handoff) update.$set = { pausedUntil: pauseDate() }
   await Conversation.updateOne({ psid }, update)
 
   if (handoff) {
-    await notifyAdmin('🙋 Messenger: хүн хэрэгтэй', [
-      `Харилцагч: ${psid}`,
+    await notifyAdmin(`🙋 ${label}: хүн хэрэгтэй`, [
+      `Харилцагч: ${userId}`,
       `Бичсэн: ${text}`,
-      `Bot ${PAUSE_HOURS} цаг хариулахаа больсон. Page inbox-оос хариулна уу.`,
+      `Bot ${PAUSE_HOURS} цаг хариулахаа больсон. ${label} inbox-оос хариулна уу.`,
     ])
   }
 }
 
-/* Page-ээс илгээгдсэн мессеж (echo). Bot-ынх биш бол эзэн гараар хариулсан гэсэн үг. */
-async function handleEcho(psid, message) {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+/* Bot өөрөө илгээсэн мессеж мөн эсэх.
+   Messenger echo-д app_id ирдэг; Instagram-д ирэхгүй тул илгээсэн id-уудтай тулгана.
+   Echo заримдаа id хадгалагдахаас өмнө ирдэг тул нэг удаа дахин шалгана. */
+async function isBotMessage(psid, message) {
   const ourApp = process.env.META_APP_ID
-  const fromBot = ourApp && String(message.app_id) === String(ourApp)
-  if (fromBot || !message.text) return
+  if (ourApp && message.app_id && String(message.app_id) === String(ourApp)) return true
+  if (!message.mid) return false
+  for (let i = 0; i < 2; i++) {
+    if (await Conversation.exists({ psid, botMids: message.mid })) return true
+    if (i === 0) await sleep(1500)
+  }
+  return false
+}
+
+/* Page / Instagram аккаунтаас илгээгдсэн мессеж (echo).
+   Bot-ынх биш бол эзэн гараар хариулсан гэсэн үг → bot түр чимээгүй болно. */
+async function handleEcho(userId, message, channel) {
+  if (!message.text) return
+  const psid = convKey(userId, channel)
+  if (await isBotMessage(psid, message)) return
   const update = {
+    $set: { channel },
     $push: { messages: { $each: [{ role: 'assistant', text: message.text }], $slice: -HISTORY_LIMIT } },
   }
-  if (mode() === 'auto') update.$set = { pausedUntil: pauseDate() }
+  if (mode() === 'auto') update.$set.pausedUntil = pauseDate()
   await Conversation.updateOne({ psid }, update, { upsert: true })
 }
 
@@ -148,15 +178,17 @@ router.post('/webhook', async (req, res) => {
   }
 
   const body = req.body || {}
-  if (body.object !== 'page') return res.sendStatus(404)
+  // page → Facebook Messenger, instagram → Instagram DM (ижил бүтэцтэй event)
+  const channel = { page: 'messenger', instagram: 'instagram' }[body.object]
+  if (!channel) return res.sendStatus(404)
 
   const tasks = []
   for (const entry of body.entry || []) {
     for (const ev of entry.messaging || []) {
       const msg = ev.message
       if (!msg) continue
-      if (msg.is_echo) tasks.push(handleEcho(ev.recipient?.id, msg))
-      else tasks.push(handleIncoming(ev.sender?.id, msg))
+      if (msg.is_echo) tasks.push(handleEcho(ev.recipient?.id, msg, channel))
+      else tasks.push(handleIncoming(ev.sender?.id, msg, channel))
     }
   }
 

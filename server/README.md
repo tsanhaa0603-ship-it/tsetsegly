@@ -62,9 +62,10 @@ URL (жишээ нь `https://tsetsegly-api.vercel.app`) болгож солин
 **Имэйл тохируулах:** resend.com-д бүртгүүлж API key үүсгэнэ. Домэйн
 баталгаажуулаагүй үед зөвхөн Resend бүртгэлийн имэйл рүүгээ илгээж чадна.
 
-### Messenger AI bot (заавал биш)
+### Messenger + Instagram AI bot (заавал биш)
 
-Facebook Page-ийн Messenger-т Claude-аар хариулдаг bot. Webhook: `POST /api/messenger/webhook`.
+Facebook Page-ийн Messenger болон холбогдсон Instagram аккаунтын DM-д Claude-аар хариулдаг bot.
+Webhook нэг (`object: page` → Messenger, `object: instagram` → Instagram), хариуг хоёуланд нь Page token-оор Send API-аар илгээнэ. Webhook: `POST /api/messenger/webhook`.
 
 | Хувьсагч | Тайлбар |
 |----------|---------|
