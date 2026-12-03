@@ -158,6 +158,12 @@ export default function OrderDetailModal({ order, onClose, onStatusChange }) {
             {order.deliveryFee > 0 && (
               <Row label="Хүргэлт">{formatTugrik(order.deliveryFee)}</Row>
             )}
+            {order.discount > 0 && (
+              <Row label="Хямдрал">
+                <span className="text-red-300">−{formatTugrik(order.discount)}</span>
+                {order.promo && <span className="block text-xs text-cream/40">{order.promo}</span>}
+              </Row>
+            )}
             <Row label="Нийт үнэ"><span className="text-gold-mid font-medium text-lg">{formatTugrik(order.totalPrice)}</span></Row>
           </div>
 

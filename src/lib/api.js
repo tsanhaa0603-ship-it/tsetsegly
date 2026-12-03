@@ -46,6 +46,8 @@ export function buildOrderPayload(order, catalog = DEFAULT_CATALOG) {
     customerName: order.name || '',
     customerPhone: order.phone || '',
     deliveryFee: order.deliveryFee || 0,
+    discount: order.discount || 0,
+    promo: order.promo || '',
     delivery: {
       zone: dv.zone || '',
       address: dv.address || '',

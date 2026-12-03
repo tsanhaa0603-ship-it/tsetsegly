@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { fetchReadyBouquets } from '../lib/api'
+import Price from '../components/Price'
 
 function GoldOrb({ className }) {
   return (
@@ -9,10 +10,6 @@ function GoldOrb({ className }) {
       style={{ background: 'radial-gradient(circle at 40% 40%, #F4EBD3, #C9A961, #8A6E2F)' }}
     />
   )
-}
-
-function fmt(n) {
-  return '₮' + Number(n || 0).toLocaleString('mn-MN')
 }
 
 /* slug байхгүй баглаа (хуучин бичлэг) дээр /ready/undefined руу
@@ -94,7 +91,7 @@ export default function ReadyBouquets() {
                       </Link>
                     )}
                     <div className="flex items-center justify-between mt-4">
-                      <span className="font-playfair text-xl" style={{ color: '#8A6E2F' }}>{fmt(b.price)}</span>
+                      <Price value={b.price} className="font-playfair text-xl" style={{ color: '#8A6E2F' }} />
                       <button
                         onClick={() => choose(b)}
                         className="group/btn relative px-6 py-2.5 font-cormorant text-sm tracking-widest uppercase overflow-hidden rounded-xl"

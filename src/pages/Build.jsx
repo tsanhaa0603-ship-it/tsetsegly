@@ -11,6 +11,8 @@ import { DEFAULT_CATALOG, calcTotal } from '../lib/flowers'
 import { DEFAULT_WRAPPINGS } from '../lib/wrappings'
 import { DEFAULT_SHAPES } from '../lib/shapes'
 import { wrapTypePrice } from '../lib/wrapTypes'
+import PromoBanner from '../components/PromoBanner'
+import { salePrice } from '../lib/promo'
 
 const TOTAL_STEPS = 5
 
@@ -65,10 +67,12 @@ export default function Build() {
   }, [step])
 
   // Хүргэлт үнэгүй болох босгыг шалгахад цэцэг + боолтын дүн хэрэгтэй
-  const subtotal =
+  // (хямдралын үед хямдарсан дүнгээр)
+  const subtotal = salePrice(
     calcTotal(order.flowers, catalog) +
     (wrappings.find((w) => w.id === order.wrapping)?.price || 0) +
     wrapTypePrice(order.wrapType)
+  )
 
   const next = () => setStep((s) => Math.min(s + 1, TOTAL_STEPS))
   const prev = () => setStep((s) => Math.max(s - 1, 1))
@@ -89,6 +93,8 @@ export default function Build() {
             style={{ background: 'linear-gradient(90deg, transparent, #C9A961, transparent)' }}
           />
         </div>
+
+        <PromoBanner className="mb-8" />
 
         {/* Step indicator */}
         <StepIndicator current={step} total={TOTAL_STEPS} />

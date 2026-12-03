@@ -2,10 +2,7 @@ import { useState } from 'react'
 import WizardNav from './WizardNav'
 import { variantKey, flattenCatalog, calcTotal } from '../../lib/flowers'
 import { trackBeginBuild } from '../../lib/analytics'
-
-function fmt(n) {
-  return '₮' + Number(n).toLocaleString('mn-MN')
-}
+import Price from '../Price'
 
 function needsBorder(hex) {
   return /^#?(F|E)/i.test(hex || '')
@@ -167,7 +164,9 @@ export default function Step1Flowers({ catalog: fullCatalog, selected, onChange,
                   <div className="p-3">
                     <p className="font-playfair text-base text-ink leading-tight min-h-[2.5rem]">{c.name}</p>
                     <div className="flex items-baseline justify-between gap-2 mb-2.5">
-                      <p className="font-cormorant text-lg font-medium" style={{ color: '#8A6E2F' }}>{fmt(c.price)}</p>
+                      <p className="font-cormorant text-lg font-medium" style={{ color: '#8A6E2F' }}>
+                        <Price value={c.price} className="font-cormorant text-lg font-medium" style={{ color: '#8A6E2F' }} />
+                      </p>
                       {stock !== null && (
                         <p className={`font-cormorant text-xs whitespace-nowrap ${
                           soldOut ? 'text-red-500/80' : stock <= 5 ? 'text-amber-600' : 'text-ink/45'}`}>
@@ -239,7 +238,7 @@ export default function Step1Flowers({ catalog: fullCatalog, selected, onChange,
           </div>
           <div className="flex items-center justify-between border-t border-gold-light/60 pt-2.5">
             <span className="font-cormorant text-ink/60">Цэцгийн үнэ нийт:</span>
-            <span className="font-playfair text-xl text-ink">{fmt(grandTotal)}</span>
+            <Price value={grandTotal} className="font-playfair text-xl text-ink" />
           </div>
         </div>
       )}

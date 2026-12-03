@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import WizardNav from './WizardNav'
+import { PROMO, isPromoActive, promoRangeLabel } from '../../lib/promo'
 import {
   ALL_ZONES,
   TIME_SLOTS,
@@ -26,7 +27,8 @@ export default function Step4Delivery({ delivery, onChange, giftRecipientName, s
   const sameDay = useMemo(() => isSameDayAvailable(), [])
 
   const dv = delivery || {}
-  const { fee, free, negotiable } = calcDeliveryFee(dv.zone, subtotal)
+  const { fee, free, negotiable, promo: promoFree } = calcDeliveryFee(dv.zone, subtotal)
+  const promoDelivery = PROMO.freeDelivery && isPromoActive()
 
   /* Талбар шинэчлэх — тухайн талбарын алдааг цэвэрлэнэ */
   function set(field, value) {
@@ -102,7 +104,9 @@ export default function Step4Delivery({ delivery, onChange, giftRecipientName, s
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-cormorant text-base text-ink">{z.name}</span>
                   <span className="font-cormorant text-sm text-gold-dark whitespace-nowrap">
-                    {z.fee === null ? 'Тохиролцоно' : fmt(z.fee)}
+                    {z.fee === null ? 'Тохиролцоно' : promoDelivery ? (
+                      <><span className="line-through text-ink/35 mr-1">{fmt(z.fee)}</span><span style={{ color: '#B4383F' }}>Үнэгүй</span></>
+                    ) : fmt(z.fee)}
                   </span>
                 </div>
                 <p className="font-cormorant text-xs text-ink/40 mt-0.5">{z.eta}</p>
@@ -114,7 +118,11 @@ export default function Step4Delivery({ delivery, onChange, giftRecipientName, s
         {errors.zone && <p className="font-cormorant text-xs text-red-400 mt-2">{errors.zone}</p>}
 
         {/* Үнэгүй хүргэлтийн мэдэгдэл */}
-        {free ? (
+        {(free && promoFree) || (promoDelivery && !negotiable) ? (
+          <p className="font-cormorant text-sm mt-3" style={{ color: '#B4383F' }}>
+            🎁 {PROMO.label} ({promoRangeLabel()}) — хүргэлт үнэгүй
+          </p>
+        ) : free ? (
           <p className="font-cormorant text-sm text-gold-dark mt-3">
             ✓ {fmt(FREE_DELIVERY_MIN)}-аас дээш захиалга — хүргэлт үнэгүй
           </p>

@@ -49,6 +49,8 @@ router.post('/', async (req, res) => {
       },
       deliveryFee: Number(b.deliveryFee) || 0,
       totalPrice: Number(b.totalPrice) || 0,
+      discount: Math.max(0, Number(b.discount) || 0),
+      promo: String(b.promo || '').slice(0, 80),
       customerName: b.customerName,
       customerPhone: b.customerPhone,
       status: 'new',

@@ -2,10 +2,8 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Hero from '../components/Hero'
 import { fetchReadyBouquets } from '../lib/api'
-
-function fmt(n) {
-  return '₮' + Number(n || 0).toLocaleString('mn-MN')
-}
+import Price from '../components/Price'
+import PromoBanner from '../components/PromoBanner'
 
 /* slug байхгүй баглаа дээр /ready/undefined руу заасан
    эвдэрсэн холбоос үүсгэхгүй — энгийн элемент болгож харуулна. */
@@ -30,6 +28,7 @@ function ReadySection() {
   return (
     <section className="px-6 py-20" style={{ background: '#FAF7F2' }}>
       <div className="max-w-5xl mx-auto">
+        <PromoBanner className="mb-10 max-w-2xl mx-auto" />
         <div className="text-center mb-12">
           <p className="font-cormorant tracking-[0.4em] text-sm uppercase text-gold-dark/70 mb-3">Бэлэн цуглуулга</p>
           <h2 className="font-playfair italic text-4xl md:text-5xl text-ink">Бэлэн баглаа</h2>
@@ -57,7 +56,7 @@ function ReadySection() {
                 </h3>
                 <p className="font-cormorant text-sm text-ink/55 flex-1">{b.contents}</p>
                 <div className="flex items-center justify-between mt-3">
-                  <span className="font-playfair text-lg" style={{ color: '#8A6E2F' }}>{fmt(b.price)}</span>
+                  <Price value={b.price} className="font-playfair text-lg" style={{ color: '#8A6E2F' }} />
                   <button
                     onClick={() => navigate('/build', { state: { preset: b.preset, startStep: 3 } })}
                     className="font-cormorant text-sm tracking-widest uppercase text-gold-dark border-b border-gold-mid/50 hover:border-gold-mid transition-colors pb-0.5"

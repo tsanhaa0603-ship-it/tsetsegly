@@ -53,6 +53,8 @@ const OrderSchema = new mongoose.Schema(
 
     // ── Үнэ ба захиалагч ──
     totalPrice: { type: Number, default: 0 },
+    discount: { type: Number, default: 0 },          // хямдралаар хасагдсан дүн
+    promo: { type: String, default: '' },            // хямдралын нэр (жишээ: "Өвлийн хямдрал −20%")
     customerName: { type: String, required: true },
     customerPhone: { type: String, required: true },
 

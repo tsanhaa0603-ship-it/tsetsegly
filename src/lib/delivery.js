@@ -11,6 +11,8 @@ export const CITY_DELIVERY_FEE = 10000
 
 /* Улаанбаатарын хүргэлтийн бүсүүд.
    Үнэ бүх дүүрэгт ижил, зөвхөн хүрэх хугацаа нь ялгаатай. */
+import { PROMO, isPromoActive } from './promo'
+
 export const DELIVERY_ZONES = [
   { id: 'sukhbaatar',       name: 'Сүхбаатар',      fee: CITY_DELIVERY_FEE, eta: '1–2 цаг', order: 1 },
   { id: 'chingeltei',       name: 'Чингэлтэй',      fee: CITY_DELIVERY_FEE, eta: '1–2 цаг', order: 2 },
@@ -68,6 +70,8 @@ export function calcDeliveryFee(zoneId, subtotal = 0) {
   const zone = findZone(zoneId)
   if (!zone) return { fee: 0, free: false, negotiable: false }
   if (zone.fee === null) return { fee: 0, free: false, negotiable: true }
+  // Хямдралын хугацаанд хотын бүсэд хүргэлт үнэгүй (waived = хэмнэсэн хүргэлтийн төлбөр)
+  if (PROMO.freeDelivery && isPromoActive()) return { fee: 0, free: true, negotiable: false, promo: true, waived: zone.fee }
   if (subtotal >= FREE_DELIVERY_MIN) return { fee: 0, free: true, negotiable: false }
   return { fee: zone.fee, free: false, negotiable: false }
 }

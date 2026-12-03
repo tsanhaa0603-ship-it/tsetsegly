@@ -4,6 +4,7 @@ import { RIBBONS } from './Step3Ribbon'
 import { SHAPES, ShapeSVG } from './BouquetShapes'
 import { saveGift, giftUrl } from '../../lib/giftStore'
 import { findWrapType } from '../../lib/wrapTypes'
+import { PROMO, isPromoActive, discountOf } from '../../lib/promo'
 import { createOrder, buildOrderPayload } from '../../lib/api'
 import { flattenCatalog, calcTotal } from '../../lib/flowers'
 import { calcDeliveryFee, findZone, findSlot, formatDate } from '../../lib/delivery'
@@ -37,13 +38,17 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
   const wrapTypeItem = findWrapType(order.wrapType)
   const wrapTypeCost = wrapTypeItem?.price || 0
   const subtotal = flowerTotal + wrappingCost + wrapTypeCost
+  const promoOn = isPromoActive()
+  const discount = discountOf(subtotal)            // хямдралаар хасагдах дүн
+  const netSubtotal = subtotal - discount
 
   const dv = order.delivery || {}
   const zoneItem = findZone(dv.zone)
   const slotItem = findSlot(dv.slot)
-  const { fee: deliveryFee, free: freeDelivery, negotiable: feeNegotiable } =
-    calcDeliveryFee(dv.zone, subtotal)
-  const grandTotal = subtotal + deliveryFee
+  const { fee: deliveryFee, free: freeDelivery, negotiable: feeNegotiable, waived = 0 } =
+    calcDeliveryFee(dv.zone, netSubtotal)
+  const grandTotal = netSubtotal + deliveryFee
+  const savings = discount + waived                // хэмнэсэн нийт дүн
 
   const gift = order.gift || {}
   // Boolean болгож хувиргана — photos.length === 0 бол JSX "0" гэж хэвлэдэг
@@ -69,7 +74,10 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
     setSaving(true)
     setOffline(false)
     setErrors((x) => ({ ...x, submit: '' }))
-    const fullOrder = { ...order, total: grandTotal, deliveryFee }
+    const fullOrder = {
+      ...order, total: grandTotal, deliveryFee,
+      discount, promo: promoOn ? `${PROMO.label} −${PROMO.percent}%` : '',
+    }
 
     try {
       // Backend-д шууд хадгална
@@ -149,6 +157,11 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
                 Төлбөр төлөгдсөн — {fmt(grandTotal)}
               </span>
             </div>
+          )}
+          {savings > 0 && (
+            <p className="font-cormorant text-base mb-4" style={{ color: '#B4383F' }}>
+              🎉 Та {fmt(savings)} хэмнэлээ
+            </p>
           )}
 
           <p className="font-cormorant text-lg text-ink/60 max-w-sm mx-auto leading-relaxed">
@@ -390,6 +403,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
                 )}
               </div>
               <span className="font-cormorant text-base text-gold-dark whitespace-nowrap">
+                {waived > 0 && <span className="line-through text-ink/35 text-sm mr-1.5">{fmt(waived)}</span>}
                 {feeNegotiable ? 'Тохиролцоно' : freeDelivery ? 'Үнэгүй' : fmt(deliveryFee)}
               </span>
             </div>
@@ -404,16 +418,42 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
             <span className="font-cormorant text-base">Баглаа</span>
             <span className="font-cormorant text-base">{fmt(subtotal)}</span>
           </div>
+          {discount > 0 && (
+            <div className="flex items-center justify-between mt-1" style={{ color: '#B4383F' }}>
+              <span className="font-cormorant text-base">{PROMO.label} −{PROMO.percent}%</span>
+              <span className="font-cormorant text-base">−{fmt(discount)}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between text-ink/60 mt-1">
             <span className="font-cormorant text-base">Хүргэлт</span>
             <span className="font-cormorant text-base">
+              {waived > 0 && <span className="line-through text-ink/35 text-sm mr-1.5">{fmt(waived)}</span>}
               {feeNegotiable ? 'Тохиролцоно' : freeDelivery ? 'Үнэгүй' : fmt(deliveryFee)}
             </span>
           </div>
           <div className="flex items-center justify-between mt-3 pt-3 border-t border-gold-mid/25">
             <span className="font-playfair text-lg text-ink">Нийт дүн</span>
-            <span className="font-playfair text-2xl text-ink">{fmt(grandTotal)}</span>
+            <span className="inline-flex items-baseline gap-2">
+              {savings > 0 && (
+                <span className="font-cormorant text-base line-through text-ink/35">{fmt(grandTotal + savings)}</span>
+              )}
+              <span className="font-playfair text-2xl text-ink">{fmt(grandTotal)}</span>
+            </span>
           </div>
+          {savings > 0 && (
+            <div className="mt-3 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3"
+              style={{ background: 'rgba(180,56,63,0.08)', border: '1px solid rgba(180,56,63,0.25)' }}>
+              <span className="font-cormorant text-base" style={{ color: '#8E2A35' }}>
+                🎉 Та энэ захиалгаар хэмнэлээ
+                <span className="block text-xs opacity-75">
+                  {discount > 0 && <>хямдрал {fmt(discount)}</>}
+                  {discount > 0 && waived > 0 && ' + '}
+                  {waived > 0 && <>үнэгүй хүргэлт {fmt(waived)}</>}
+                </span>
+              </span>
+              <span className="font-playfair text-2xl whitespace-nowrap" style={{ color: '#B4383F' }}>{fmt(savings)}</span>
+            </div>
+          )}
           {feeNegotiable && (
             <p className="font-cormorant text-xs text-ink/45 mt-2">
               Бүсээс гадуурх хүргэлтийн төлбөр нийт дүнд ороогүй — утсаар тохирно.

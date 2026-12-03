@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { fetchReadyBouquet, fetchReadyBouquets } from '../lib/api'
 import { CITY_DELIVERY_FEE, FREE_DELIVERY_MIN, LAST_SAME_DAY_HOUR } from '../lib/delivery'
+import { PROMO, isPromoActive } from '../lib/promo'
+import Price from '../components/Price'
 import { trackViewItem, trackPageView } from '../lib/analytics'
 import { flattenCatalog } from '../lib/flowers'
 import { DEFAULT_CATALOG } from '../lib/flowers'
@@ -81,7 +83,7 @@ export default function ReadyBouquetDetail() {
 
   const shape = DEFAULT_SHAPES.find((s) => s.id === bouquet.preset?.shape)
   const wrapping = DEFAULT_WRAPPINGS.find((w) => w.id === bouquet.preset?.wrapping)
-  const freeDelivery = bouquet.price >= FREE_DELIVERY_MIN
+  const freeDelivery = (PROMO.freeDelivery && isPromoActive()) || bouquet.price >= FREE_DELIVERY_MIN
 
   const related = others.filter((b) => b.slug && b.slug !== bouquet.slug).slice(0, 3)
 
@@ -127,7 +129,11 @@ export default function ReadyBouquetDetail() {
             </p>
 
             <p className="font-playfair text-3xl mb-6" style={{ color: '#8A6E2F' }}>
-              {fmt(bouquet.price)}
+              <Price value={bouquet.price} className="font-playfair text-3xl" style={{ color: '#8A6E2F' }} />
+              {isPromoActive() && (
+                <span className="ml-3 align-middle inline-block rounded-full px-2.5 py-0.5 font-cormorant text-sm not-italic text-white"
+                  style={{ background: '#B4383F' }}>−{PROMO.percent}%</span>
+              )}
             </p>
 
             {/* Бүрэлдэхүүн */}
@@ -209,7 +215,7 @@ export default function ReadyBouquetDetail() {
                   </div>
                   <div className="p-4">
                     <h3 className="font-playfair italic text-lg text-ink">{b.name}</h3>
-                    <span className="font-playfair text-base" style={{ color: '#8A6E2F' }}>{fmt(b.price)}</span>
+                    <Price value={b.price} className="font-playfair text-base" style={{ color: '#8A6E2F' }} />
                   </div>
                 </Link>
               ))}

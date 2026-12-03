@@ -2,6 +2,7 @@ import { useState } from 'react'
 import WizardNav from './WizardNav'
 import { ShapeSVG } from './BouquetShapes'
 import { WRAP_TYPES, findWrapType } from '../../lib/wrapTypes'
+import Price from '../Price'
 import { DEFAULT_WRAPPINGS, WRAP_CATEGORIES } from '../../lib/wrappings'
 
 function fmt(n) {
@@ -132,7 +133,9 @@ export default function Step2Wrapping({
                     )}
                     <p className={`font-playfair text-base leading-tight ${active ? 'text-ink' : 'text-ink/70'}`}>{t.name}</p>
                     <p className="font-cormorant text-xs text-ink/45 mt-0.5">{t.desc}</p>
-                    <p className="font-cormorant text-sm mt-1.5" style={{ color: '#8A6E2F' }}>+{fmt(t.price)}</p>
+                    <p className="font-cormorant text-sm mt-1.5" style={{ color: '#8A6E2F' }}>
+                      <Price value={t.price} prefix="+" className="font-cormorant text-sm" style={{ color: '#8A6E2F' }} />
+                    </p>
                   </button>
                 )
               })}
@@ -204,7 +207,7 @@ export default function Step2Wrapping({
                     <div className="px-3 py-2.5" style={{ background: active ? 'linear-gradient(160deg, #FFFDF8, #FEF6E4)' : '#FFFFFF' }}>
                       <p className="font-playfair text-sm text-ink leading-tight truncate">{w.name}</p>
                       <p className="font-cormorant text-xs mt-0.5" style={{ color: '#8A6E2F' }}>
-                        +{fmt(w.price)}
+                        <Price value={w.price} prefix="+" className="font-cormorant text-xs" style={{ color: '#8A6E2F' }} />
                       </p>
                     </div>
                   </button>
