@@ -16,7 +16,15 @@ import TelegramUpdate from '../models/TelegramUpdate.js'
 import Conversation from '../models/Conversation.js'
 import Order from '../models/Order.js'
 import ReadyBouquet from '../models/ReadyBouquet.js'
-import { themeForToday, writePost, reviseCaption, writeCommentReply, summarizeWeek } from './contentBrain.js'
+import Setting from '../models/Setting.js'
+import {
+  themeForToday,
+  writePost,
+  reviseCaption,
+  writeImagePrompt,
+  writeCommentReply,
+  summarizeWeek,
+} from './contentBrain.js'
 import { higgsfieldConfigured, generateImage, checkImage } from './higgsfield.js'
 import { publishFacebook, publishInstagram, replyComment, postStats } from './metaPublish.js'
 import {
@@ -35,6 +43,31 @@ const SITE = (process.env.SITE_URL || 'https://tsetsegly.mn').replace(/\/$/, '')
 const money = (n) => `${(Number(n) || 0).toLocaleString('en-US')}₮`
 
 const commentMode = () => (process.env.SOCIAL_COMMENT_MODE || 'auto').trim().toLowerCase()
+
+/* ───────── Эзний байнгын дүрэм (/style) ───────── */
+
+const STYLE_KEY = 'post_style'
+export async function getStyle() {
+  const doc = await Setting.findOne({ key: STYLE_KEY }).lean().catch(() => null)
+  return doc?.value || ''
+}
+async function setStyle(value) {
+  await Setting.updateOne({ key: STYLE_KEY }, { $set: { value } }, { upsert: true })
+}
+
+/* "зураг: ..." мөрийг ялгана → { topic, imageHint } */
+const IMAGE_LINE = /^\s*(?:зураг|zurag|image|img)\s*[:：-]\s*(.+)$/i
+export function parsePostInput(text) {
+  const lines = String(text || '').split('\n')
+  let imageHint = ''
+  const rest = []
+  for (const l of lines) {
+    const m = l.match(IMAGE_LINE)
+    if (m) imageHint = [imageHint, m[1].trim()].filter(Boolean).join(', ')
+    else rest.push(l)
+  }
+  return { topic: rest.join('\n').trim(), imageHint }
+}
 
 /* ───────── Зураг ───────── */
 
@@ -125,13 +158,14 @@ async function closeDraft(post, footer) {
 
 /* ───────── Пост үүсгэх ───────── */
 
-export async function createDraft({ topic, maxWaitMs = 40000 } = {}) {
+export async function createDraft({ topic, imageHint = '', maxWaitMs = 40000 } = {}) {
   const theme = topic || themeForToday()
   const recent = (await Post.find({ status: { $in: ['draft', 'published'] } }).sort({ createdAt: -1 }).limit(7).lean())
     .map((p) => p.caption)
     .filter(Boolean)
 
-  const { caption, imagePrompt } = await writePost({ topic: theme, recent })
+  const style = await getStyle()
+  const { caption, imagePrompt } = await writePost({ topic: theme, recent, style, imageHint })
   const post = await Post.create({ topic: theme, caption, imagePrompt, status: 'generating' })
 
   const img = await makeImage(imagePrompt, maxWaitMs)
@@ -218,35 +252,56 @@ async function handleCallback(cb) {
     await closeDraft(post, '❌ Алгассан')
   } else if (action === 'cap') {
     await answerCallback(cb.id, 'Дахин бичиж байна…')
-    post.caption = await reviseCaption(post.caption)
+    post.caption = await reviseCaption(post.caption, '', await getStyle())
     await post.save()
     await refreshDraft(post)
   } else if (action === 'img') {
     await answerCallback(cb.id, 'Шинэ зураг үүсгэж байна (~1 мин)…')
-    const img = await makeImage(post.imagePrompt, 50000)
-    if (!img.url) {
-      await sendMessage(chatId, 'Зураг хугацаандаа бэлэн болсонгүй. Дахин 🖼 дарж үзээрэй.')
-      return
-    }
-    post.imageUrl = img.url
-    await post.save()
-    await tg('editMessageMedia', {
-      chat_id: post.tgChatId,
-      message_id: post.tgMessageId,
-      media: { type: 'photo', media: img.url, caption: draftHtml(post).slice(0, 1024), parse_mode: 'HTML' },
-      reply_markup: KEYBOARD(post._id),
-    })
+    await regenerateImage(post, chatId)
   } else {
     await answerCallback(cb.id)
   }
 }
 
+async function regenerateImage(post, chatId) {
+  const img = await makeImage(post.imagePrompt, 50000)
+  if (!img.url) {
+    await sendMessage(chatId, 'Зураг хугацаандаа бэлэн болсонгүй. Дахин 🖼 дарж үзээрэй.')
+    return
+  }
+  post.imageUrl = img.url
+  await post.save()
+  const media = { type: 'photo', media: img.url, caption: draftHtml(post).slice(0, 1024), parse_mode: 'HTML' }
+  try {
+    await tg('editMessageMedia', {
+      chat_id: post.tgChatId,
+      message_id: post.tgMessageId,
+      media,
+      reply_markup: KEYBOARD(post._id),
+    })
+  } catch {
+    // Анхны ноорог зураггүй (текст) байсан бол шинээр илгээнэ
+    await sendDraft(post)
+  }
+}
+
 const HELP = [
   '<b>Пост хийдэг туслах</b>',
-  '/post — одоо шинэ пост ноорог гаргах',
-  '/post сэдэв — тодорхой сэдвээр (жишээ: /post Цагаан сарын бэлэг)',
-  '/report — 7 хоногийн тайлан',
-  'Ноорог мессежид reply бичвэл caption-ыг тэр заавраар засна. "!" -ээр эхэлбэл яг тэр текстийг caption болгоно.',
+  '',
+  '<b>/post</b> — өнөөдрийн сэдвээр ноорог',
+  '<b>/post заавар</b> — таны заавраар. Жишээ:',
+  '<code>/post Цагаан сарын бэлэг, ахмадуудад, хүндэтгэлтэй, 3 өгүүлбэр, үнэ бүү дурд',
+  'зураг: цагаан сарнай, мөнгөлөг тууз, цасан цонхны дэргэд</code>',
+  '"зураг:"-аар эхэлсэн мөр — зураг ямар байхыг заана.',
+  '',
+  '<b>Ноорог дээр reply:</b>',
+  '• "илүү богино болго" гэх мэт — текстийг засна',
+  '• "!Миний текст" — яг тэр текстийг caption болгоно',
+  '• "зураг: улаан алтанзул, модон ширээн дээр" — шинэ зураг',
+  '',
+  '<b>/style дүрэм</b> — бүх постод мөрдөх байнгын дүрэм хадгална',
+  '<b>/style</b> — одоогийн дүрмийг харах, <b>/style арилга</b> — устгах',
+  '<b>/report</b> — 7 хоногийн тайлан',
 ].join('\n')
 
 async function handleMessage(msg) {
@@ -260,18 +315,40 @@ async function handleMessage(msg) {
   if (replyTo) {
     const post = await Post.findOne({ tgMessageId: replyTo, tgChatId: String(chatId), status: 'draft' })
     if (post) {
-      post.caption = text.startsWith('!') ? text.slice(1).trim() : await reviseCaption(post.caption, text)
+      const { topic: rest, imageHint } = parsePostInput(text)
+      if (imageHint) {
+        await sendMessage(chatId, '🎨 Шинэ зураг үүсгэж байна (~1 мин)…')
+        post.imagePrompt = await writeImagePrompt(imageHint)
+        await post.save()
+        await regenerateImage(post, chatId)
+        if (!rest) return
+      }
+      const capText = imageHint ? rest : text
+      post.caption = capText.startsWith('!') ? capText.slice(1).trim() : await reviseCaption(post.caption, capText, await getStyle())
       await post.save()
       await refreshDraft(post)
       return
     }
   }
 
-  const [cmd, ...rest] = text.split(/\s+/)
+  const cmd = text.split(/\s+/)[0]
   const command = cmd.toLowerCase().replace(/@.*$/, '')
+  const args = text.slice(cmd.length).trim() // мөр шилжилтийг хадгална
   if (command === '/post') {
     await sendMessage(chatId, '✍️ Пост бэлтгэж байна (~1 мин)…')
-    await createDraft({ topic: rest.join(' ').trim() || undefined })
+    const { topic, imageHint } = parsePostInput(args)
+    await createDraft({ topic: topic || undefined, imageHint })
+  } else if (command === '/style') {
+    if (!args) {
+      const cur = await getStyle()
+      await sendMessage(chatId, cur ? `📌 <b>Одоогийн дүрэм:</b>\n${esc(cur)}` : 'Байнгын дүрэм хадгалаагүй байна. Жишээ: <code>/style Богино бич, emoji бүү хэрэглэ</code>')
+    } else if (/^(арилга|устга|clear|reset)$/i.test(args)) {
+      await setStyle('')
+      await sendMessage(chatId, '🗑 Байнгын дүрмийг устгалаа.')
+    } else {
+      await setStyle(args)
+      await sendMessage(chatId, `✅ Хадгаллаа. Дараагийн бүх пост энэ дүрмийг дагана:\n${esc(args)}`)
+    }
   } else if (command === '/report') {
     await sendMessage(chatId, await weeklyReportHtml())
   } else if (command === '/start' || command === '/help') {

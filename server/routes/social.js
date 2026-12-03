@@ -77,6 +77,7 @@ router.get(
     await tg('setMyCommands', {
       commands: [
         { command: 'post', description: 'Шинэ пост ноорог гаргах' },
+        { command: 'style', description: 'Байнгын дүрэм (жишээ: /style Богино бич)' },
         { command: 'report', description: '7 хоногийн тайлан' },
         { command: 'help', description: 'Тусламж' },
       ],

@@ -72,7 +72,7 @@ export function parsePostDraft(raw, topic = '') {
 
 /* recent — сүүлийн постуудын caption (давтахгүйн тулд)
    → { caption, imagePrompt } */
-export async function writePost({ topic, recent = [] }) {
+export async function writePost({ topic, recent = [], style = '', imageHint = '' }) {
   const catalog = await catalogText()
   const system = `Чи Tsetsegly цэцгийн брэндийн Facebook, Instagram-ийн контент менежер.
 ${BRAND}
@@ -80,9 +80,10 @@ ${BRAND}
 КАТАЛОГ (үнэ, баглааны нэрийг ЗӨВХӨН эндээс ав, зохиож болохгүй):
 ${catalog}
 
-ДҮРЭМ
-- Caption монгол хэлээр (кирилл), 300–700 тэмдэгт, эхний мөр нь анхаарал татсан богино өгүүлбэр.
-- Emoji 2–4, төгсгөлд 5–8 hashtag (#tsetsegly #цэцэг #улаанбаатар ... ).
+${style ? `ЭЗНИЙ БАЙНГЫН ДҮРЭМ (доорх ерөнхий дүрмээс давуу):\n${style}\n\n` : ''}ДҮРЭМ (эзний заавар, байнгын дүрэмтэй зөрчилдвөл эзнийхийг дагана)
+- Эзний "Сэдэв / заавар"-т өгсөн урт, өнгө аяс, агуулга, бүтцийг ЯГ дага.
+- Caption монгол хэлээр (кирилл). Урт нь заагаагүй бол 300–700 тэмдэгт, эхний мөр нь анхаарал татсан богино өгүүлбэр.
+- Заагаагүй бол emoji 2–4, төгсгөлд 5–8 hashtag (#tsetsegly #цэцэг #улаанбаатар ... ).
 - Хямдрал, урамшуулал, хугацаа, бүтээгдэхүүн зохиож болохгүй.
 - Худалдааны пост бол сайтын холбоос эсвэл "DM-ээр бичээрэй" гэж дуусга.
 - imagePrompt: англиар, зураг үүсгэгчид зориулсан 1–3 өгүүлбэр. Тансаг, бодит гэрэл зураг маягийн цэцгийн баглаа;
@@ -97,7 +98,8 @@ ${catalog}
 
   const user = [
     `Өнөөдөр: ${todayUB()}`,
-    `Сэдэв: ${topic}`,
+    `Сэдэв / заавар: ${topic}`,
+    imageHint ? `Зургийн тайлбар (эзнээс — imagePrompt-ыг ЯГ энэ санаагаар англиар, дэлгэрэнгүй бич): ${imageHint}` : '',
     recent.length ? `Сүүлийн постууд (давтахгүй):\n${recent.map((c) => `- ${c.slice(0, 160)}`).join('\n')}` : '',
   ]
     .filter(Boolean)
@@ -113,7 +115,7 @@ ${catalog}
 }
 
 /* Эзний заавраар caption-ыг засна (заавар хоосон бол шинээр бичнэ) */
-export async function reviseCaption(caption, instruction = '') {
+export async function reviseCaption(caption, instruction = '', style = '') {
   const catalog = await catalogText()
   const system = `Чи Tsetsegly цэцгийн брэндийн контент менежер.
 ${BRAND}
@@ -121,12 +123,22 @@ ${BRAND}
 КАТАЛОГ (үнэ зохиож болохгүй):
 ${catalog}
 
-Өгсөн caption-ыг заавраар засаад ЗӨВХӨН шинэ caption-ы текстийг буцаа (тайлбаргүй).
-Монгол хэлээр, 300–700 тэмдэгт, төгсгөлд hashtag-тай.`
+${style ? `ЭЗНИЙ БАЙНГЫН ДҮРЭМ:\n${style}\n\n` : ''}Өгсөн caption-ыг эзний заавраар ЯГ засаад ЗӨВХӨН шинэ caption-ы текстийг буцаа (тайлбаргүй).
+Монгол хэлээр. Заавар урт, өнгө аясыг заасан бол түүнийг дага.`
   const user = `Одоогийн caption:\n${caption}\n\nЗаавар: ${instruction || 'Өөр өнцгөөс, илүү сонирхолтой болгож шинээр бич.'}`
   const out = (await askClaude(system, [{ role: 'user', text: user }], { maxTokens: 1200, timeoutMs: 30000 })).trim()
   if (!out) throw new Error('Claude хоосон caption буцаалаа')
   return out
+}
+
+/* Эзний (монгол) зургийн тайлбарыг зураг үүсгэгчид зориулсан англи prompt болгоно */
+export async function writeImagePrompt(hint) {
+  const system = `You write prompts for an AI image generator for Tsetsegly, a premium flower brand.
+Turn the owner's description (often in Mongolian) into ONE detailed English prompt (2–4 sentences).
+Follow the owner's description exactly (subject, colors, setting, mood). Add photographic detail (lighting, composition,
+realistic product photography). Never add text, logos or watermarks. Reply with the prompt only.`
+  const out = (await askClaude(system, [{ role: 'user', text: hint }], { maxTokens: 400, timeoutMs: 20000 })).trim()
+  return out.replace(/^["'\s]+|["'\s]+$/g, '') || hint
 }
 
 export const SKIP_TAG = '[АЛГАС]'
