@@ -7,6 +7,7 @@ import Build from './pages/Build'
 import Gift from './pages/Gift'
 import About from './pages/About'
 import Contact from './pages/Contact'
+import Privacy from './pages/Privacy'
 import ReadyBouquets from './pages/ReadyBouquets'
 import ReadyBouquetDetail from './pages/ReadyBouquetDetail'
 import AdminLogin from './pages/admin/AdminLogin'
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="/admin/shapes" element={<RequireAuth><AdminShapes /></RequireAuth>} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/privacy" element={<Privacy />} />
       </Routes>
       {!hideChat && <ChatWidget />}
     </>
