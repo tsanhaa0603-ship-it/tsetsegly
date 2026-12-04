@@ -12,7 +12,7 @@
 ───────────────────────────────────────────────────────────── */
 import express from 'express'
 import crypto from 'node:crypto'
-import { createDraft, finalizePending, sendWeeklyReport, handleTelegramUpdate } from '../services/social.js'
+import { createDailyDraft, finalizePending, sendWeeklyReport, handleTelegramUpdate, publishedLog } from '../services/social.js'
 import { tg, webhookSecret } from '../services/telegram.js'
 
 const router = express.Router()
@@ -45,10 +45,20 @@ router.get(
   requireCron,
   run(async () => {
     await finalizePending()
-    const post = await createDraft({ maxWaitMs: 40000 })
+    const post = await createDailyDraft({ maxWaitMs: 40000 })
     return { postId: post._id, status: post.status }
   })
 )
+
+/* Нийтлэгдсэн постууд — аль хэдийн олон нийтэд харагдаж буй мэдээлэл тул нууцгүй */
+router.get('/log', async (req, res) => {
+  try {
+    res.json({ posts: await publishedLog({ days: Number(req.query.days) || 30 }) })
+  } catch (e) {
+    console.error('social log:', e.message)
+    res.status(500).json({ error: 'log unavailable' })
+  }
+})
 
 router.get('/cron/finalize', requireCron, run(() => finalizePending()))
 
@@ -77,6 +87,7 @@ router.get(
     await tg('setMyCommands', {
       commands: [
         { command: 'post', description: 'Шинэ пост ноорог гаргах' },
+        { command: 'plan', description: 'Ирэх постуудын төлөвлөгөө' },
         { command: 'style', description: 'Байнгын дүрэм (жишээ: /style Богино бич)' },
         { command: 'report', description: '7 хоногийн тайлан' },
         { command: 'help', description: 'Тусламж' },
