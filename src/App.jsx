@@ -2,6 +2,7 @@ import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import ChatWidget from './components/ChatWidget'
 import ScrollToTop from './components/ScrollToTop'
+import LegalFooter from './components/LegalFooter'
 import Home from './pages/Home'
 import Build from './pages/Build'
 import Gift from './pages/Gift'
@@ -52,6 +53,7 @@ export default function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/privacy" element={<Privacy />} />
       </Routes>
+      {!hideNav && <LegalFooter />}
       {!hideChat && <ChatWidget />}
     </>
   )
