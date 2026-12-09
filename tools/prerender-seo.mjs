@@ -45,6 +45,7 @@ const META_DV = process.env.META_DOMAIN_VERIFICATION || ''
 /* ── Байгууллагын мэдээлэл — GBP, /contact-тэй яг таарах ёстой ── */
 const BIZ = {
   name: 'Tsetsegly',
+  legalName: 'Цэрэн Анхбаяр',
   altName: 'Tsetsegly цэцгийн дэлгүүр',
   phone: '+976-8844-4310',
   email: 'tsanhaa0603@gmail.com',
@@ -67,6 +68,7 @@ const jsonLd = {
   '@type': 'Florist',
   '@id': SITE + '/#business',
   name: BIZ.name,
+  legalName: BIZ.legalName,
   alternateName: BIZ.altName,
   url: SITE + '/',
   image: SITE + '/logo.png',
@@ -195,6 +197,7 @@ const NAV = `<nav aria-label="Үндсэн цэс"><a href="/">Нүүр</a> <a h
 const FOOT = `<footer>
 <p>Tsetsegly — Улаанбаатарын захиалгат цэцгийн дэлгүүр. Салбар дэлгүүргүй, зөвхөн хүргэлтээр ажилладаг.</p>
 <p>Утас: <a href="tel:${BIZ.phone.replace(/[^+\d]/g, '')}">8844-4310</a> · Ажлын цаг: ${BIZ.opens}–${BIZ.closes}</p>
+<p>© Tsetsegly · Хуулийн нэр / Legal name: ${BIZ.legalName} (Tseren Ankhbayar)</p>
 </footer>`
 
 function wrapBody(inner) {
