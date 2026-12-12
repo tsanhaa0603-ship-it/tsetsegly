@@ -7,6 +7,7 @@ const navLinks = [
   { label: 'Баглаа бүтээх', to: '/build' },
   { label: 'Тухай', to: '/about' },
   { label: 'Холбоо барих', to: '/contact' },
+  { label: 'Миний календарь', to: '/account' },
 ]
 
 export default function Navbar() {
@@ -28,7 +29,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <ul className="hidden md:flex items-center gap-8">
+        <ul className="hidden md:flex items-center gap-5 lg:gap-8">
           {navLinks.map((link) => {
             const active = location.pathname === link.to
             return (

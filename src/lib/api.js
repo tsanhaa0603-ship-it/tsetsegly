@@ -5,6 +5,7 @@
 import { DEFAULT_CATALOG, flattenCatalog } from './flowers'
 import { DEFAULT_WRAPPINGS } from './wrappings'
 import { DEFAULT_SHAPES } from './shapes'
+import { customerAuthHeader } from './customer'
 
 const API = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '')
 
@@ -48,6 +49,10 @@ export function buildOrderPayload(order, catalog = DEFAULT_CATALOG) {
     deliveryFee: order.deliveryFee || 0,
     discount: order.discount || 0,
     promo: order.promo || '',
+    couponCode: order.couponCode || '',
+    occasion: order.occasion?.type
+      ? { type: order.occasion.type, relation: order.occasion.relation || '', remember: !!order.occasion.remember }
+      : undefined,
     delivery: {
       zone: dv.zone || '',
       address: dv.address || '',
@@ -65,7 +70,8 @@ export function buildOrderPayload(order, catalog = DEFAULT_CATALOG) {
 export async function createOrder(payload) {
   const res = await fetch(`${API}/api/orders`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    // Нэвтэрсэн бол захиалга бүртгэлд холбогдоно
+    headers: { 'Content-Type': 'application/json', ...customerAuthHeader() },
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
@@ -460,4 +466,25 @@ export function normalizeGift(raw) {
     nfcText: raw.nfcText || g.nfcText || '',
     photos: raw.photos || g.photos || [],
   }
+}
+
+/* ── Хэрэглэгчийн дата төв (admin) ── */
+async function adminGet(path) {
+  const res = await fetch(`${API}${path}`, { headers: authHeader() })
+  if (res.status === 401) { clearToken(); throw new AuthError() }
+  if (!res.ok) throw new Error('Мэдээлэл татахад алдаа гарлаа')
+  return res.json()
+}
+export const fetchAdminCustomers = () => adminGet('/api/admin/customers')
+export const fetchAdminCustomer = (phone) => adminGet(`/api/admin/customers/${encodeURIComponent(phone)}`)
+export const fetchUpcomingOccasions = (days = 30) => adminGet(`/api/admin/occasions/upcoming?days=${days}`)
+export const fetchReminders = () => adminGet('/api/admin/reminders')
+export async function runReminders(dry = false) {
+  const res = await fetch(`${API}/api/admin/reminders/run${dry ? '?dry=1' : ''}`, {
+    method: 'POST', headers: authHeader(),
+  })
+  if (res.status === 401) { clearToken(); throw new AuthError() }
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || 'Алдаа гарлаа')
+  return data
 }
