@@ -9,6 +9,8 @@ import readyRoutes from './routes/ready.js'
 import wrappingRoutes from './routes/wrappings.js'
 import shapeRoutes from './routes/shapes.js'
 import qpayRoutes from './routes/qpay.js'
+import customerRoutes from './routes/customers.js'
+import adminRoutes from './routes/admin.js'
 import messengerRoutes from './routes/messenger.js'
 import socialRoutes from './routes/social.js'
 
@@ -52,6 +54,8 @@ app.use('/api/ready', readyRoutes)
 app.use('/api/wrappings', wrappingRoutes)
 app.use('/api/shapes', shapeRoutes)
 app.use('/api/qpay', qpayRoutes)
+app.use('/api/customers', customerRoutes)
+app.use('/api/admin', adminRoutes)
 app.use('/api/messenger', messengerRoutes)
 app.use('/api/social', socialRoutes)
 

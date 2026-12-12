@@ -3,12 +3,17 @@ import Order from '../models/Order.js'
 import auth from '../middleware/auth.js'
 import { notifyNewOrder } from '../services/notify.js'
 import { findShortages } from '../services/stock.js'
+import { optionalCustomer } from '../middleware/customerAuth.js'
+import Customer from '../models/Customer.js'
+import Occasion from '../models/Occasion.js'
+import { findValidCoupon, redeemCoupon } from '../services/reminders.js'
+import { isValidType } from '../services/occasions.js'
 
 const router = Router()
 const STATUS_FLOW = ['new', 'preparing', 'ready', 'delivered']
 
 /* POST /api/orders — public: frontend захиалга үүсгэнэ */
-router.post('/', async (req, res) => {
+router.post('/', optionalCustomer, async (req, res) => {
   try {
     const b = req.body || {}
     if (!b.customerName || !b.customerPhone) {
@@ -25,7 +30,26 @@ router.post('/', async (req, res) => {
       const list = shortages.map((s) => `${s.name} (үлдэгдэл ${s.stock})`).join(', ')
       return res.status(409).json({ error: `Үлдэгдэл хүрэлцэхгүй: ${list}`, shortages })
     }
+    // Хямдралын код: хүчинтэй бөгөөд эзэмшигчийнх (нэвтэрсэн эсвэл ижил утас) байх ёстой
+    const couponCode = String(b.couponCode || '').trim().toUpperCase()
+    if (couponCode) {
+      const r = await findValidCoupon(couponCode, req.customerId)
+      if (!r.ok) return res.status(400).json({ error: r.error })
+      if (!req.customerId && r.coupon.customer) {
+        const owner = await Customer.findById(r.coupon.customer).select('phone').lean()
+        if (owner?.phone !== String(b.customerPhone).replace(/\D/g, '')) {
+          return res.status(400).json({ error: 'Кодыг SMS ирсэн дугаараар эсвэл нэвтэрч ашиглана уу' })
+        }
+      }
+    }
+    const occ = b.occasion || {}
     const order = await Order.create({
+      customer: req.customerId || null,
+      occasion: {
+        type: isValidType(occ.type) ? occ.type : '',
+        relation: String(occ.relation || '').trim().slice(0, 60),
+      },
+      couponCode,
       flowers,
       bouquetShape: b.bouquetShape || '',
       wrapType: ['simple', 'fancy'].includes(b.wrapType) ? b.wrapType : '',
@@ -55,6 +79,12 @@ router.post('/', async (req, res) => {
       customerPhone: b.customerPhone,
       status: 'new',
     })
+    if (couponCode && !(await redeemCoupon(couponCode, order._id))) {
+      // Зэрэг хоёр захиалгад ашиглах оролдлого — энэ захиалгыг цуцлана
+      await Order.deleteOne({ _id: order._id })
+      return res.status(400).json({ error: 'Код аль хэдийн ашиглагдсан' })
+    }
+    await saveOccasionFromOrder(order, req.customerId, occ)
     await notifyNewOrder(order)
     res.status(201).json({ id: order._id, status: order.status, createdAt: order.createdAt })
   } catch (e) {
@@ -62,6 +92,33 @@ router.post('/', async (req, res) => {
     res.status(500).json({ error: 'Захиалга хадгалахад алдаа гарлаа' })
   }
 })
+
+/* Бүртгэлтэй үйлчлүүлэгч "жил бүр сануулах"-ыг сонгосон бол баярыг календарьт
+   автоматаар нэмнэ (хүргэлтийн огноогоор). Алдаа гарсан ч захиалгыг унагаахгүй. */
+async function saveOccasionFromOrder(order, customerId, occ) {
+  try {
+    const date = order.delivery?.date || ''
+    if (!customerId || !occ.remember || !isValidType(occ.type) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return
+    const month = Number(date.slice(5, 7))
+    const day = Number(date.slice(8, 10))
+    const recipientName = order.delivery?.recipientName || ''
+    // Ижил хүнд ижил өдөр ижил баяр аль хэдийн бүртгэгдсэн бол дахин нэмэхгүй
+    const exists = await Occasion.exists({ customer: customerId, type: occ.type, month, day, recipientName })
+    if (exists) return
+    await Occasion.create({
+      customer: customerId,
+      type: occ.type,
+      relation: String(occ.relation || '').trim().slice(0, 60),
+      recipientName,
+      month,
+      day,
+      source: 'order',
+      order: order._id,
+    })
+  } catch (e) {
+    console.error('saveOccasionFromOrder:', e.message)
+  }
+}
 
 /* GET /api/orders — admin: бүх захиалга (зурггүйгээр, хөнгөн) */
 router.get('/', auth, async (req, res) => {

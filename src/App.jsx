@@ -9,6 +9,8 @@ import Gift from './pages/Gift'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import Privacy from './pages/Privacy'
+import Account from './pages/Account'
+import CouponRedirect from './pages/CouponRedirect'
 import ReadyBouquets from './pages/ReadyBouquets'
 import ReadyBouquetDetail from './pages/ReadyBouquetDetail'
 import AdminLogin from './pages/admin/AdminLogin'
@@ -17,6 +19,7 @@ import AdminFlowers from './pages/admin/AdminFlowers'
 import AdminReady from './pages/admin/AdminReady'
 import AdminWrappings from './pages/admin/AdminWrappings'
 import AdminShapes from './pages/admin/AdminShapes'
+import AdminCustomers from './pages/admin/AdminCustomers'
 import { getToken } from './lib/api'
 
 /* Нэвтрээгүй бол /admin/login руу чиглүүлнэ */
@@ -49,9 +52,12 @@ export default function App() {
         <Route path="/admin/ready" element={<RequireAuth><AdminReady /></RequireAuth>} />
         <Route path="/admin/wrappings" element={<RequireAuth><AdminWrappings /></RequireAuth>} />
         <Route path="/admin/shapes" element={<RequireAuth><AdminShapes /></RequireAuth>} />
+        <Route path="/admin/customers" element={<RequireAuth><AdminCustomers /></RequireAuth>} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/account" element={<Account />} />
+        <Route path="/r/:code" element={<CouponRedirect />} />
       </Routes>
       {!hideNav && <LegalFooter />}
       {!hideChat && <ChatWidget />}

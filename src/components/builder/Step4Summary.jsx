@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { DEFAULT_WRAPPINGS as WRAPPINGS } from '../../lib/wrappings'
 import { RIBBONS } from './Step3Ribbon'
 import { SHAPES, ShapeSVG } from './BouquetShapes'
@@ -10,6 +11,8 @@ import { flattenCatalog, calcTotal } from '../../lib/flowers'
 import { calcDeliveryFee, findZone, findSlot, formatDate } from '../../lib/delivery'
 import { trackBeginCheckout, trackPurchase, toItems } from '../../lib/analytics'
 import QpayModal from './QpayModal'
+import { OCCASION_TYPES } from '../../lib/occasions'
+import { getCustomerToken, fetchMe, checkCoupon, getPendingCoupon, setPendingCoupon } from '../../lib/customer'
 
 function fmt(n) {
   return '₮' + n.toLocaleString('mn-MN')
@@ -26,6 +29,40 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
   const [offline, setOffline] = useState(false)
   const [showQpay, setShowQpay] = useState(false)
   const [paid, setPaid] = useState(false)
+  const [me, setMe] = useState(null)                    // нэвтэрсэн үйлчлүүлэгч
+  const [couponInput, setCouponInput] = useState(() => getPendingCoupon())
+  const [coupon, setCoupon] = useState(null)            // { code, percent } — шалгагдсан
+  const [couponMsg, setCouponMsg] = useState('')
+
+  // Нэвтэрсэн бол нэр, утсыг бөглөнө; SMS-ээр ирсэн кодыг шалгана
+  useEffect(() => {
+    if (getCustomerToken()) {
+      fetchMe().then((c) => {
+        setMe(c)
+        const fill = {}
+        if (!order.name) fill.name = c.name || ''
+        if (!order.phone) fill.phone = c.phone
+        if (Object.keys(fill).length) onChange(fill)
+      }).catch(() => {})
+    }
+    if (getPendingCoupon()) applyCoupon(getPendingCoupon())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  async function applyCoupon(code = couponInput) {
+    const c = String(code || '').trim()
+    if (!c) return
+    setCouponMsg('')
+    try {
+      const r = await checkCoupon(c)
+      setCoupon(r)
+      setCouponInput(r.code)
+    } catch (err) {
+      setCoupon(null)
+      setCouponMsg(err.message)
+      setPendingCoupon(null)
+    }
+  }
 
   const flat = flattenCatalog(catalog)
   const selectedFlowers = Object.entries(order.flowers || {})
@@ -39,7 +76,10 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
   const wrapTypeCost = wrapTypeItem?.price || 0
   const subtotal = flowerTotal + wrappingCost + wrapTypeCost
   const promoOn = isPromoActive()
-  const discount = discountOf(subtotal)            // хямдралаар хасагдах дүн
+  const promoDiscount = discountOf(subtotal)       // дэлгүүрийн хямдрал
+  // Баярын код нь дэлгүүрийн хямдралтай давхардахгүй
+  const couponDiscount = coupon && !promoOn ? Math.round(subtotal * coupon.percent / 100) : 0
+  const discount = promoDiscount + couponDiscount   // хямдралаар хасагдах дүн
   const netSubtotal = subtotal - discount
 
   const dv = order.delivery || {}
@@ -76,20 +116,23 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
     setErrors((x) => ({ ...x, submit: '' }))
     const fullOrder = {
       ...order, total: grandTotal, deliveryFee,
-      discount, promo: promoOn ? `${PROMO.label} −${PROMO.percent}%` : '',
+      discount,
+      promo: couponDiscount ? `Баярын код −${coupon.percent}%` : promoOn ? `${PROMO.label} −${PROMO.percent}%` : '',
+      couponCode: couponDiscount ? coupon.code : '',
     }
 
     try {
       // Backend-д шууд хадгална
       const { id } = await createOrder(buildOrderPayload(fullOrder, catalog))
       setGiftId(id)
+      if (couponDiscount) setPendingCoupon(null)
       trackBeginCheckout({ value: grandTotal, items: toItems(selectedFlowers) })
       // Захиалга үүссэн — QPay төлбөрийн цонх нээнэ
       setShowQpay(true)
     } catch (err) {
       // Сервер хариу өгсөн (жишээ нь үлдэгдэл хүрэлцэхгүй) бол offline руу шилжихгүй — алдааг харуулна
       if (err?.status && err.status < 500) {
-        setErrors((x) => ({ ...x, submit: err.message }))
+        setErrors((x) => ({ ...x, submit: err.message, stock: err.shortages?.length > 0 }))
         return
       }
       // Backend холбогдоогүй бол localStorage-д хадгална (offline fallback — төлбөргүй)
@@ -418,10 +461,16 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
             <span className="font-cormorant text-base">Баглаа</span>
             <span className="font-cormorant text-base">{fmt(subtotal)}</span>
           </div>
-          {discount > 0 && (
+          {promoDiscount > 0 && (
             <div className="flex items-center justify-between mt-1" style={{ color: '#B4383F' }}>
               <span className="font-cormorant text-base">{PROMO.label} −{PROMO.percent}%</span>
-              <span className="font-cormorant text-base">−{fmt(discount)}</span>
+              <span className="font-cormorant text-base">−{fmt(promoDiscount)}</span>
+            </div>
+          )}
+          {couponDiscount > 0 && (
+            <div className="flex items-center justify-between mt-1" style={{ color: '#B4383F' }}>
+              <span className="font-cormorant text-base">Баярын код {coupon.code} −{coupon.percent}%</span>
+              <span className="font-cormorant text-base">−{fmt(couponDiscount)}</span>
             </div>
           )}
           <div className="flex items-center justify-between text-ink/60 mt-1">
@@ -462,6 +511,91 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
         </div>
       </div>
 
+      {/* Баяр — бүртгэлтэй бол календарьт хадгалж, жил бүр сануулна */}
+      <div className="rounded-2xl border border-gold-light/80 px-5 py-5 mb-6 bg-white/40">
+        <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-1">🎁 Ямар баярт зориулсан бэ?</p>
+        <p className="font-cormorant text-sm text-ink/40 mb-3">Заавал биш — сонговол дараа жил нь танд сануулна</p>
+        <div className="flex flex-wrap gap-2">
+          {OCCASION_TYPES.map((t) => {
+            const on = order.occasion?.type === t.id
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => onChange({ occasion: { remember: !!me, ...order.occasion, type: on ? '' : t.id } })}
+                className={`px-3 py-1.5 rounded-full border font-cormorant text-sm transition-colors ${on ? 'border-gold-mid bg-gold-light/50 text-ink' : 'border-gold-light/80 text-ink/60 hover:border-gold-mid'}`}
+              >
+                {t.emoji} {t.label}
+              </button>
+            )
+          })}
+        </div>
+        {order.occasion?.type && (
+          <div className="mt-4 flex flex-col gap-3">
+            <div>
+              <label className="font-cormorant text-sm text-ink/60 mb-1 block">Хэнд (заавал биш)</label>
+              <input
+                type="text"
+                value={order.occasion.relation || ''}
+                onChange={(e) => onChange({ occasion: { ...order.occasion, relation: e.target.value } })}
+                placeholder="Жишээ нь: Ээж, Эхнэр, Найз Сараа"
+                maxLength={60}
+                className="w-full rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 bg-white/60 focus:outline-none border-gold-light/80 focus:border-gold-mid"
+              />
+            </div>
+            {me ? (
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={!!order.occasion.remember}
+                  onChange={(e) => onChange({ occasion: { ...order.occasion, remember: e.target.checked } })}
+                  className="mt-1 accent-[#C9A961]"
+                />
+                <span className="font-cormorant text-base text-ink/70">
+                  Миний календарьт хадгалж, дараа жил нь 7 хоногийн өмнө сануулах
+                  <span className="block text-sm text-ink/40">Хүргэлтийн огноо ({formatDate(dv.date)})-гоор хадгална</span>
+                </span>
+              </label>
+            ) : (
+              <p className="font-cormorant text-sm text-ink/55">
+                💡 <Link to="/account" target="_blank" className="text-gold-dark underline">Бүртгүүлбэл</Link> энэ өдрийг жил бүр 7 хоногийн өмнө сануулж, урьдчилсан захиалгад 20% хямдрал санал болгоно.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Хямдралын код (баярын сануулгаар ирсэн) */}
+      <div className="rounded-2xl border border-gold-light/80 px-5 py-4 mb-6 bg-white/40">
+        <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-2">Хямдралын код</p>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={couponInput}
+            onChange={(e) => { setCouponInput(e.target.value.toUpperCase()); setCoupon(null); setCouponMsg('') }}
+            placeholder="TS-XXXXXX"
+            maxLength={12}
+            className="flex-1 min-w-0 rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 bg-white/60 focus:outline-none border-gold-light/80 focus:border-gold-mid uppercase"
+          />
+          <button
+            type="button"
+            onClick={() => applyCoupon()}
+            className="px-4 rounded-xl border border-gold-mid font-cormorant text-sm tracking-widest uppercase text-gold-dark hover:bg-gold-light/40"
+          >
+            Хэрэглэх
+          </button>
+        </div>
+        {coupon && !promoOn && (
+          <p className="font-cormorant text-sm text-green-700 mt-2">✓ {coupon.percent}% хямдрал хэрэглэгдлээ</p>
+        )}
+        {coupon && promoOn && (
+          <p className="font-cormorant text-sm text-ink/55 mt-2">
+            Одоо {PROMO.label} идэвхтэй байгаа тул код давхар хэрэглэгдэхгүй — кодоо дараагийн захиалгадаа хэрэглэж болно.
+          </p>
+        )}
+        {couponMsg && <p className="font-cormorant text-sm text-red-400 mt-2">{couponMsg}</p>}
+      </div>
+
       {/* Contact form */}
       <div className="rounded-2xl border border-gold-light/80 px-5 py-5 mb-6 bg-white/40">
         <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-1">Захиалагч</p>
@@ -499,7 +633,9 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
       {errors.submit && (
         <div className="mb-4 rounded-xl border border-red-300 bg-red-50/70 px-4 py-3 font-cormorant text-base text-red-600">
           ⚠ {errors.submit}
-          <span className="block text-sm text-red-500/80 mt-0.5">Цэцгийн сонголтоо өөрчлөөд дахин оролдоно уу.</span>
+          {errors.stock && (
+            <span className="block text-sm text-red-500/80 mt-0.5">Цэцгийн сонголтоо өөрчлөөд дахин оролдоно уу.</span>
+          )}
         </div>
       )}
 
