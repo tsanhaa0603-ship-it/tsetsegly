@@ -4,6 +4,8 @@ import { fetchReadyBouquet, fetchReadyBouquets } from '../lib/api'
 import { CITY_DELIVERY_FEE, FREE_DELIVERY_MIN, LAST_SAME_DAY_HOUR } from '../lib/delivery'
 import { PROMO, isPromoActive } from '../lib/promo'
 import Price from '../components/Price'
+import ImageGallery from '../components/ImageGallery'
+import { bouquetImages } from '../lib/bouquetImages'
 import { trackViewItem, trackPageView } from '../lib/analytics'
 import { flattenCatalog } from '../lib/flowers'
 import { DEFAULT_CATALOG } from '../lib/flowers'
@@ -101,20 +103,11 @@ export default function ReadyBouquetDetail() {
 
         <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
           {/* Зураг */}
-          <div
-            className="rounded-2xl border border-gold-light/70 overflow-hidden aspect-square"
-            style={{ background: '#FAF7F2' }}
-          >
-            {bouquet.image ? (
-              <img
-                src={bouquet.image}
-                alt={`${bouquet.name} — ${bouquet.contents}`}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-7xl">💐</div>
-            )}
-          </div>
+          <ImageGallery
+            images={bouquetImages(bouquet)}
+            alt={`${bouquet.name} — ${bouquet.contents}`}
+            className="md:sticky md:top-24 self-start"
+          />
 
           {/* Мэдээлэл */}
           <div>

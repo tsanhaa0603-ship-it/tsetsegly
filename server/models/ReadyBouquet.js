@@ -7,6 +7,7 @@ const ReadyBouquetSchema = new mongoose.Schema(
     contents: { type: String, default: '' },   // тайлбар текст
     price: { type: Number, default: 0 },
     image: { type: String, default: '' },
+    images: { type: [String], default: [] }, // нэмэлт зурагнууд (галерей)
     active: { type: Boolean, default: true },
     order: { type: Number, default: 0 },
     // configurator-т дамжих тохиргоо

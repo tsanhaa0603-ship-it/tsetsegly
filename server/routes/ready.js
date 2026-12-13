@@ -6,6 +6,12 @@ import { uniqueSlug } from '../utils/slug.js'
 
 const router = Router()
 
+/* Нэмэлт зургийн жагсаалтыг цэвэрлэнэ: массив эсвэл мөрөөр тусгаарласан текст */
+function cleanImages(v) {
+  const arr = Array.isArray(v) ? v : String(v || '').split(/[\n,]+/)
+  return arr.map((x) => String(x).trim()).filter(Boolean).slice(0, 8)
+}
+
 /* Ашиглагдаж буй бүх slug — давхцлаас сэргийлэхэд.
    excludeId өгвөл тухайн бичлэгийнхийг тооцохгүй (өөрийгөө засахад). */
 async function takenSlugs(excludeId) {
@@ -69,6 +75,7 @@ router.post('/', auth, async (req, res) => {
       contents: b.contents || '',
       price: Number(b.price) || 0,
       image: b.image || '',
+      images: cleanImages(b.images),
       active: b.active !== false,
       order: Number(b.order) || 0,
       preset: b.preset || {},
@@ -86,6 +93,7 @@ router.patch('/:id', auth, async (req, res) => {
     const allow = ['name', 'contents', 'price', 'image', 'active', 'order', 'preset']
     const update = {}
     for (const k of allow) if (req.body[k] !== undefined) update[k] = req.body[k]
+    if (req.body.images !== undefined) update.images = cleanImages(req.body.images)
 
     /* slug-ыг зөвхөн шууд өгсөн үед л сольж болно.
        Нэр өөрчлөгдөхөд хаяг өөрчлөгдвөл индексжсэн холбоос эвдэрнэ. */
