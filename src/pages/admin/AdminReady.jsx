@@ -9,7 +9,7 @@ function fmt(n) {
   return '₮' + Number(n || 0).toLocaleString('mn-MN')
 }
 
-const EMPTY = { name: '', contents: '', price: 0, image: '', active: true }
+const EMPTY = { name: '', contents: '', price: 0, image: '', images: [], active: true }
 
 function BouquetForm({ initial, onSave, onCancel }) {
   const [f, setF] = useState({ ...EMPTY, ...initial })
@@ -35,6 +35,10 @@ function BouquetForm({ initial, onSave, onCancel }) {
           <label className="font-cormorant text-sm text-cream/50 mb-1 block">Үнэ (₮)</label>
           <input type="number" className={inputCls} value={f.price} onChange={(e) => set('price', e.target.value)} />
         </div>
+        <div>
+          <label className="font-cormorant text-sm text-cream/50 mb-1 block">Дараалал (бага нь эхэнд)</label>
+          <input type="number" className={inputCls} value={f.order ?? 0} onChange={(e) => set('order', Number(e.target.value) || 0)} />
+        </div>
         <div className="sm:col-span-2">
           <label className="font-cormorant text-sm text-cream/50 mb-1 block">Агуулга</label>
           <input className={inputCls} value={f.contents} onChange={(e) => set('contents', e.target.value)} placeholder="Жишээ: 5 улаан сарнай, 3 пеони, крем боолт" />
@@ -42,6 +46,13 @@ function BouquetForm({ initial, onSave, onCancel }) {
         <div className="sm:col-span-2">
           <label className="font-cormorant text-sm text-cream/50 mb-1 block">Зургийн URL</label>
           <input className={inputCls} value={f.image} onChange={(e) => set('image', e.target.value)} placeholder="/flowers/rose-red.png" />
+        </div>
+        <div className="sm:col-span-2">
+          <label className="font-cormorant text-sm text-cream/50 mb-1 block">Нэмэлт зурагнууд (мөр бүрт нэг URL)</label>
+          <textarea rows={3} className={inputCls}
+            value={Array.isArray(f.images) ? f.images.join('\n') : (f.images || '')}
+            onChange={(e) => set('images', e.target.value.split('\n'))}
+            placeholder={'/ready/be-mine-2.jpg\n/ready/be-mine-3.jpg'} />
         </div>
       </div>
       <div className="flex items-center gap-4 mt-4">

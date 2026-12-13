@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { bouquetImages } from '../lib/bouquetImages'
 import { fetchReadyBouquets } from '../lib/api'
 import Price from '../components/Price'
 
@@ -69,12 +70,25 @@ export default function ReadyBouquets() {
                   style={{ background: 'linear-gradient(160deg, #FFFDF8, #FAF7F2)' }}
                 >
                   {/* Image */}
-                  <MaybeLink slug={b.slug} className="relative aspect-[4/3] overflow-hidden block" style={{ background: '#FAF7F2' }}>
-                    {b.image ? (
-                      <img src={b.image} alt={b.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-5xl">💐</div>
-                    )}
+                  <MaybeLink slug={b.slug} className="relative aspect-[4/5] overflow-hidden block" style={{ background: '#FAF7F2' }}>
+                    {(() => {
+                      const imgs = bouquetImages(b)
+                      if (imgs.length === 0) return <div className="w-full h-full flex items-center justify-center text-5xl">💐</div>
+                      return (
+                        <>
+                          <img src={imgs[0]} alt={b.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+                          {imgs[1] && (
+                            <img src={imgs[1]} alt="" aria-hidden="true" loading="lazy"
+                              className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                          )}
+                          {imgs.length > 1 && (
+                            <span className="absolute top-3 right-3 rounded-full px-2 py-0.5 font-cormorant text-xs text-ink/70" style={{ background: 'rgba(250,247,242,0.85)' }}>
+                              {imgs.length} зураг
+                            </span>
+                          )}
+                        </>
+                      )
+                    })()}
                   </MaybeLink>
                   {/* Info */}
                   <div className="p-5 flex flex-col flex-1">
