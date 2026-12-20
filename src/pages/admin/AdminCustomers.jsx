@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import {
   fetchAdminCustomers, fetchAdminCustomer, fetchUpcomingOccasions, fetchReminders, runReminders,
+  updateAdminCustomer, resetCustomerPassword, deleteAdminCustomer,
   getToken, AuthError,
 } from '../../lib/api'
 import { getStatus, formatTugrik, formatDate } from '../../lib/orderStatus'
@@ -41,17 +42,80 @@ function whenLabel(date) {
   return `${d} хоногийн дараа`
 }
 
+/* ── Бүртгэл засах, нууц үг шинэчлэх, устгах ── */
+function ManageCustomer({ phone, customer, onAuthError, onChanged, onDeleted }) {
+  const [edit, setEdit] = useState(null)
+  const [tempPw, setTempPw] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+
+  async function run(fn) {
+    setBusy(true); setErr('')
+    try { await fn() } catch (e) {
+      if (e instanceof AuthError) onAuthError()
+      else setErr(e.message)
+    } finally { setBusy(false) }
+  }
+  const save = () => run(async () => { await updateAdminCustomer(phone, edit); setEdit(null); onChanged() })
+  const reset = () => {
+    if (!window.confirm(`${phone}-ийн нууц үгийг шинэчлэх үү? Хуучин нууц үг ажиллахгүй болно.`)) return
+    run(async () => { const r = await resetCustomerPassword(phone); setTempPw(r.password) })
+  }
+  const remove = () => {
+    if (!window.confirm(`${phone}-ийн бүртгэл, баярууд, кодуудыг бүрмөсөн устгах уу? Захиалгын түүх үлдэнэ.`)) return
+    run(async () => { await deleteAdminCustomer(phone); onDeleted() })
+  }
+
+  return (
+    <section className="rounded-xl border border-gold-mid/15 p-4">
+      {edit ? (
+        <div className="grid sm:grid-cols-2 gap-3">
+          <input className={inputCls} value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} placeholder="Нэр" />
+          <input className={inputCls} value={edit.email} onChange={(e) => setEdit({ ...edit, email: e.target.value })} placeholder="Имэйл" />
+          <label className="flex items-center gap-2 text-cream/70 sm:col-span-2">
+            <input type="checkbox" checked={edit.marketingConsent} onChange={(e) => setEdit({ ...edit, marketingConsent: e.target.checked })} />
+            SMS сануулга авахыг зөвшөөрсөн
+          </label>
+          <div className="flex gap-3 sm:col-span-2">
+            <button disabled={busy} onClick={save} className="px-4 py-1.5 rounded-lg border border-gold-mid/50 text-gold-light disabled:opacity-50">Хадгалах</button>
+            <button onClick={() => setEdit(null)} className="text-cream/50 underline">Болих</button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => setEdit({ name: customer.name || '', email: customer.email || '', marketingConsent: !!customer.marketingConsent })}
+            className="px-3 py-1.5 rounded-lg border border-gold-mid/25 text-cream/75 hover:border-gold-mid">✏️ Засах</button>
+          <button disabled={busy} onClick={reset}
+            className="px-3 py-1.5 rounded-lg border border-gold-mid/25 text-cream/75 hover:border-gold-mid disabled:opacity-50">🔑 Нууц үг шинэчлэх</button>
+          <button disabled={busy} onClick={remove}
+            className="px-3 py-1.5 rounded-lg border border-red-500/30 text-red-300 hover:border-red-400 disabled:opacity-50">🗑 Бүртгэл устгах</button>
+        </div>
+      )}
+      {tempPw && (
+        <p className="mt-3 text-cream/80">
+          Түр нууц үг: <span className="font-mono text-xl text-gold-light tracking-widest">{tempPw}</span>
+          <span className="block text-sm text-cream/45">Хэрэглэгчид утсаар хэлж өгөөд, нэвтэрсний дараа солихыг зөвлөөрэй. Энэ кодыг дахин харах боломжгүй.</span>
+        </p>
+      )}
+      {err && <p className="mt-2 text-red-400">{err}</p>}
+    </section>
+  )
+}
+
 /* ── Хэрэглэгчийн дэлгэрэнгүй ── */
-function CustomerDetail({ phone, onClose, onAuthError }) {
+function CustomerDetail({ phone, onClose, onAuthError, onChanged }) {
   const [data, setData] = useState(null)
   const [err, setErr] = useState('')
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     fetchAdminCustomer(phone).then(setData).catch((e) => {
       if (e instanceof AuthError) onAuthError()
       else setErr(e.message)
     })
-  }, [phone, onAuthError])
+  }, [phone, onAuthError, version])
+
+  const changed = () => { setVersion((v) => v + 1); onChanged() }
 
   return (
     <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto p-4 bg-black/70" onClick={onClose}>
@@ -74,6 +138,11 @@ function CustomerDetail({ phone, onClose, onAuthError }) {
                 : <Pill color="#EF4444">SMS зөвшөөрөөгүй</Pill>)}
               {data.customer?.email && <Pill>{data.customer.email}</Pill>}
             </div>
+
+            {data.customer && (
+              <ManageCustomer phone={phone} customer={data.customer} onAuthError={onAuthError}
+                onChanged={changed} onDeleted={() => { onChanged(); onClose() }} />
+            )}
 
             <section>
               <h3 className="text-sm tracking-widest uppercase text-cream/40 mb-2">Баярууд ({data.occasions.length})</h3>
@@ -131,6 +200,31 @@ function CustomerDetail({ phone, onClose, onAuthError }) {
   )
 }
 
+/* Хэрэглэгчдийн жагсаалтыг Excel-д нээгдэх CSV болгож татна */
+function downloadCsv(rows) {
+  const cols = [
+    ['Нэр', (r) => r.name], ['Утас', (r) => r.phone], ['Имэйл', (r) => r.email],
+    ['Бүртгэлтэй', (r) => (r.registered ? 'Тийм' : 'Үгүй')],
+    ['SMS зөвшөөрсөн', (r) => (r.registered ? (r.marketingConsent ? 'Тийм' : 'Үгүй') : '')],
+    ['Захиалга', (r) => r.orders], ['Төлөгдсөн захиалга', (r) => r.paidOrders], ['Зарцуулсан (₮)', (r) => r.spent],
+    ['Баяр', (r) => (r.registered ? r.occasions : '')],
+    ['Сүүлийн захиалга', (r) => (r.lastOrderAt ? formatDate(r.lastOrderAt).slice(0, 10) : '')],
+    ['Бүртгүүлсэн', (r) => (r.registeredAt ? formatDate(r.registeredAt).slice(0, 10) : '')],
+  ]
+  const esc = (v) => {
+    let t = String(v ?? '')
+    if (/^[=+\-@]/.test(t)) t = `'${t}` // Excel томьёо болж ажиллахаас сэргийлнэ
+    return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t
+  }
+  const lines = [cols.map((c) => c[0]), ...rows.map((r) => cols.map((c) => c[1](r)))].map((l) => l.map(esc).join(','))
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = `tsetsegly-hereglegchid-${new Date().toISOString().slice(0, 10)}.csv`
+  a.click()
+  URL.revokeObjectURL(a.href)
+}
+
 /* ── Хэрэглэгчдийн жагсаалт ── */
 function CustomersTab({ onAuthError }) {
   const [data, setData] = useState(null)
@@ -138,13 +232,14 @@ function CustomersTab({ onAuthError }) {
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState('all')
   const [open, setOpen] = useState(null)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     fetchAdminCustomers().then(setData).catch((e) => {
       if (e instanceof AuthError) onAuthError()
       else setErr(e.message)
     })
-  }, [onAuthError])
+  }, [onAuthError, version])
 
   const list = useMemo(() => {
     if (!data) return []
@@ -173,6 +268,10 @@ function CustomersTab({ onAuthError }) {
 
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <input className={inputCls} placeholder="Нэр эсвэл утсаар хайх…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <button onClick={() => downloadCsv(list)}
+          className="font-cormorant whitespace-nowrap px-4 py-2 rounded-lg border border-gold-mid/30 text-cream/80 hover:border-gold-mid">
+          ⬇ Excel татах
+        </button>
         <select className={`${inputCls} sm:w-56`} value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="all" style={{ background: '#1A1A1A' }}>Бүгд</option>
           <option value="registered" style={{ background: '#1A1A1A' }}>Зөвхөн бүртгэлтэй</option>
@@ -211,7 +310,7 @@ function CustomersTab({ onAuthError }) {
           </tbody>
         </table>
       </div>
-      {open && <CustomerDetail phone={open} onClose={() => setOpen(null)} onAuthError={onAuthError} />}
+      {open && <CustomerDetail phone={open} onClose={() => setOpen(null)} onAuthError={onAuthError} onChanged={() => setVersion((v) => v + 1)} />}
     </>
   )
 }

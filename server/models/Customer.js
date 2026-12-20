@@ -11,6 +11,9 @@ const CustomerSchema = new mongoose.Schema(
     marketingConsent: { type: Boolean, default: false },
     consentAt: { type: Date, default: null },
     lastLoginAt: { type: Date, default: null },
+    // Нууц үг таах оролдлогоос хамгаална: 5 удаа буруу бол 15 минут түгжинэ
+    failedLogins: { type: Number, default: 0, select: false },
+    lockUntil: { type: Date, default: null, select: false },
   },
   { timestamps: true }
 )

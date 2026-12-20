@@ -82,11 +82,35 @@ function ReadySection() {
   )
 }
 
+/* "Миний календарь" урилга */
+function CalendarInvite() {
+  return (
+    <section className="px-6 py-16" style={{ background: 'linear-gradient(160deg, #FEFCF7, #F4EBD3)' }}>
+      <div className="max-w-3xl mx-auto text-center">
+        <div className="text-5xl mb-4">🗓</div>
+        <h2 className="font-playfair italic text-3xl md:text-4xl text-ink">Чухал өдрүүдээ бүү март</h2>
+        <div className="w-16 h-px mx-auto mt-5" style={{ background: 'linear-gradient(90deg, transparent, #C9A961, transparent)' }} />
+        <p className="font-cormorant text-lg text-ink/65 mt-5 max-w-xl mx-auto leading-relaxed">
+          Хайртай хүмүүсийнхээ төрсөн өдөр, ойн баярыг тэмдэглээд орхи. Баяр болохоос
+          <b> 7 хоногийн өмнө</b> бид сануулж, урьдчилсан захиалгад{' '}
+          <b style={{ color: '#B4383F' }}>20% хямдрал</b> санал болгоно.
+        </p>
+        <Link to="/account"
+          className="inline-block mt-7 font-cormorant tracking-widest uppercase text-sm px-8 py-3 rounded-full text-white transition-transform hover:-translate-y-0.5"
+          style={{ background: 'linear-gradient(135deg, #C9A961, #8A6E2F)' }}>
+          Календараа үүсгэх
+        </Link>
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   return (
     <main>
       <Hero />
       <ReadySection />
+      <CalendarInvite />
     </main>
   )
 }

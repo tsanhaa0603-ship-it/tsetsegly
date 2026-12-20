@@ -234,6 +234,18 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
             </p>
           )}
 
+          {!me && (
+            <Link to="/account"
+              className="mt-6 block max-w-md mx-auto rounded-2xl px-5 py-4 text-left transition-transform hover:-translate-y-0.5"
+              style={{ background: 'rgba(180,56,63,0.06)', border: '1px solid rgba(180,56,63,0.3)' }}>
+              <p className="font-cormorant text-base text-ink/75">
+                🗓 Энэ баярыг дараа жил бид танд сануулъя — бүртгүүлээд урьдчилсан захиалгад{' '}
+                <b style={{ color: '#B4383F' }}>20% хямдрал</b> аваарай.
+              </p>
+              <p className="font-cormorant text-sm tracking-widest uppercase text-gold-dark mt-1">Миний календарь →</p>
+            </Link>
+          )}
+
           {/* Gift link card */}
           <div className="mt-8 rounded-2xl border border-gold-light/80 overflow-hidden text-left max-w-md mx-auto"
             style={{ background: 'linear-gradient(160deg, #FEFCF7, #FAF7F2)' }}>
