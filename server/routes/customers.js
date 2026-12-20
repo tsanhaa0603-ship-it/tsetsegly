@@ -5,6 +5,7 @@
    POST   /api/customers/login         — нэвтрэх
    GET    /api/customers/me            — профайл
    PATCH  /api/customers/me            — нэр, имэйл, зөвшөөрөл, нууц үг
+   DELETE /api/customers/me            — бүртгэл, календариа бүрмөсөн устгах
    GET    /api/customers/occasions     — календарь
    POST   /api/customers/occasions     — баяр нэмэх
    PATCH  /api/customers/occasions/:id
@@ -22,6 +23,7 @@ import { hashPassword, verifyPassword } from '../utils/password.js'
 import { signCustomerToken, requireCustomer, optionalCustomer } from '../middleware/customerAuth.js'
 import { isValidType, nextOccurrence, ubToday } from '../services/occasions.js'
 import { findValidCoupon } from '../services/reminders.js'
+import { deleteCustomerData } from '../services/customerData.js'
 
 const router = Router()
 
@@ -64,14 +66,32 @@ router.post('/register', async (req, res) => {
   }
 })
 
+const MAX_FAILED = 5
+const LOCK_MINUTES = 15
+
 router.post('/login', async (req, res) => {
   try {
     const phone = cleanPhone(req.body?.phone)
-    const customer = await Customer.findOne({ phone }).select('+passwordHash')
+    const customer = await Customer.findOne({ phone }).select('+passwordHash +failedLogins +lockUntil')
+    if (customer?.lockUntil && customer.lockUntil > new Date()) {
+      const min = Math.ceil((customer.lockUntil - Date.now()) / 60000)
+      return res.status(429).json({ error: `Олон удаа буруу оруулсан тул түр түгжигдлээ. ${min} минутын дараа дахин оролдоно уу.` })
+    }
     if (!customer || !verifyPassword(req.body?.password || '', customer.passwordHash)) {
+      if (customer) {
+        const failed = (customer.failedLogins || 0) + 1
+        await Customer.updateOne(
+          { _id: customer._id },
+          failed >= MAX_FAILED
+            ? { failedLogins: 0, lockUntil: new Date(Date.now() + LOCK_MINUTES * 60000) }
+            : { failedLogins: failed }
+        )
+      }
       return res.status(401).json({ error: 'Утас эсвэл нууц үг буруу байна' })
     }
     customer.lastLoginAt = new Date()
+    customer.failedLogins = 0
+    customer.lockUntil = null
     await customer.save()
     res.json({ token: signCustomerToken(customer), customer: profile(customer) })
   } catch (e) {
@@ -106,6 +126,17 @@ router.patch('/me', requireCustomer, async (req, res) => {
   }
   await c.save()
   res.json(profile(c))
+})
+
+/* Хэрэглэгч бүртгэлээ өөрөө устгах — нууц үгээр баталгаажуулна */
+router.delete('/me', requireCustomer, async (req, res) => {
+  const c = await Customer.findById(req.customerId).select('+passwordHash')
+  if (!c) return res.status(401).json({ error: 'Нэвтрэх шаардлагатай' })
+  if (!verifyPassword(req.body?.password || '', c.passwordHash)) {
+    return res.status(400).json({ error: 'Нууц үг буруу байна' })
+  }
+  await deleteCustomerData(c._id)
+  res.json({ ok: true })
 })
 
 /* ── Календарь ── */

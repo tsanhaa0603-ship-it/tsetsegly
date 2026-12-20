@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  getCustomerToken, logoutCustomer, registerCustomer, loginCustomer, fetchMe, updateMe,
+  getCustomerToken, logoutCustomer, registerCustomer, loginCustomer, fetchMe, updateMe, deleteMyAccount,
   fetchOccasions, createOccasion, updateOccasion, deleteOccasion, fetchMyOrders, fetchMyCoupons,
 } from '../lib/customer'
 import { OCCASION_TYPES, findOccasionType, occasionLabel, MONTHS, shortDate, daysUntil } from '../lib/occasions'
@@ -109,7 +109,8 @@ function AuthForms({ onDone }) {
         </GoldButton>
         {mode === 'login' && (
           <p className="font-cormorant text-sm text-ink/45 text-center">
-            Нууц үгээ мартсан бол <Link to="/contact" className="underline">бидэнтэй холбогдоорой</Link>.
+            Нууц үгээ мартсан бол <a href="tel:88444310" className="underline">8844 4310</a> дугаарт залгаарай —
+            түр нууц үг үүсгэж өгнө.
           </p>
         )}
       </form>
@@ -411,7 +412,56 @@ function Dashboard({ me, setMe, onLogout }) {
           <span className={`absolute top-1 w-5 h-5 rounded-full bg-white transition-all ${me.marketingConsent ? 'left-6' : 'left-1'}`} />
         </button>
       </div>
+
+      <DeleteAccount onDeleted={onLogout} />
     </div>
+  )
+}
+
+/* ─── Бүртгэл устгах ─── */
+function DeleteAccount({ onDeleted }) {
+  const [open, setOpen] = useState(false)
+  const [password, setPassword] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function submit(e) {
+    e.preventDefault()
+    if (!window.confirm('Бүртгэл, календарь, хямдралын кодууд бүрмөсөн устна. Итгэлтэй байна уу?')) return
+    setBusy(true); setErr('')
+    try {
+      await deleteMyAccount(password)
+      onDeleted()
+    } catch (x) {
+      setErr(x.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!open) {
+    return (
+      <button onClick={() => setOpen(true)} className="self-center font-cormorant text-sm text-ink/35 hover:text-red-500 underline">
+        Бүртгэлээ устгах
+      </button>
+    )
+  }
+  return (
+    <form onSubmit={submit} className={cardCls} style={{ borderColor: 'rgba(220,38,38,0.35)' }}>
+      <p className="font-cormorant text-base text-ink/70 mb-3">
+        Таны бүртгэл, тэмдэглэсэн баярууд, ашиглаагүй хямдралын кодууд бүрмөсөн устна.
+        Өмнөх захиалгын баримт нягтлан бодох бүртгэлд үлдэнэ.
+      </p>
+      <label className={labelCls}>Баталгаажуулахын тулд нууц үгээ оруулна уу</label>
+      <input className={inputCls} type="password" value={password} onChange={(e) => { setPassword(e.target.value); setErr('') }} autoComplete="current-password" />
+      {err && <p className="font-cormorant text-base text-red-500 mt-2">⚠ {err}</p>}
+      <div className="flex gap-4 mt-4 items-center">
+        <button type="submit" disabled={busy || !password} className="font-cormorant px-4 py-2 rounded-lg bg-red-600 text-white disabled:opacity-50">
+          {busy ? 'Устгаж байна…' : 'Бүрмөсөн устгах'}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="font-cormorant text-ink/50 underline">Болих</button>
+      </div>
+    </form>
   )
 }
 

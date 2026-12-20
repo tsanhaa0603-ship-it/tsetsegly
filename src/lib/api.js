@@ -488,3 +488,18 @@ export async function runReminders(dry = false) {
   if (!res.ok) throw new Error(data.error || 'Алдаа гарлаа')
   return data
 }
+
+async function adminSend(method, path, body) {
+  const res = await fetch(`${API}${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...authHeader() },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if (res.status === 401) { clearToken(); throw new AuthError() }
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || 'Алдаа гарлаа')
+  return data
+}
+export const updateAdminCustomer = (phone, p) => adminSend('PATCH', `/api/admin/customers/${encodeURIComponent(phone)}`, p)
+export const resetCustomerPassword = (phone) => adminSend('POST', `/api/admin/customers/${encodeURIComponent(phone)}/reset-password`)
+export const deleteAdminCustomer = (phone) => adminSend('DELETE', `/api/admin/customers/${encodeURIComponent(phone)}`)

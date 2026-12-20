@@ -18,6 +18,8 @@ import Coupon from '../models/Coupon.js'
 import { ubToday, addDays, nextOccurrence } from '../services/occasions.js'
 import { runDailyReminders, occasionTitle } from '../services/reminders.js'
 import { smsConfigured } from '../services/sms.js'
+import { deleteCustomerData } from '../services/customerData.js'
+import { hashPassword } from '../utils/password.js'
 
 const router = Router()
 
@@ -120,6 +122,41 @@ router.get('/customers/:phone', async (req, res) => {
       .sort((a, b) => (a.nextDate || '9').localeCompare(b.nextDate || '9')),
     coupons,
   })
+})
+
+/* Бүртгэлтэй хэрэглэгчийн мэдээлэл засах */
+router.patch('/customers/:phone', async (req, res) => {
+  const phone = String(req.params.phone).replace(/\D/g, '')
+  const c = await Customer.findOne({ phone })
+  if (!c) return res.status(404).json({ error: 'Бүртгэл олдсонгүй' })
+  const b = req.body || {}
+  if (b.name !== undefined) c.name = String(b.name).trim().slice(0, 60)
+  if (b.email !== undefined) c.email = String(b.email).trim().slice(0, 120)
+  if (b.marketingConsent !== undefined) {
+    const v = !!b.marketingConsent
+    if (v && !c.marketingConsent) c.consentAt = new Date()
+    c.marketingConsent = v
+  }
+  await c.save()
+  res.json({ ok: true })
+})
+
+/* Нууц үгээ мартсан хэрэглэгчид түр нууц үг үүсгэнэ (админ утсаар хэлж өгнө) */
+router.post('/customers/:phone/reset-password', async (req, res) => {
+  const phone = String(req.params.phone).replace(/\D/g, '')
+  const c = await Customer.findOne({ phone })
+  if (!c) return res.status(404).json({ error: 'Бүртгэл олдсонгүй' })
+  const password = String(crypto.randomInt(100000, 1000000)) // 6 оронтой тоо
+  await Customer.updateOne({ _id: c._id }, { passwordHash: hashPassword(password), failedLogins: 0, lockUntil: null })
+  res.json({ password })
+})
+
+router.delete('/customers/:phone', async (req, res) => {
+  const phone = String(req.params.phone).replace(/\D/g, '')
+  const c = await Customer.findOne({ phone })
+  if (!c) return res.status(404).json({ error: 'Бүртгэл олдсонгүй' })
+  await deleteCustomerData(c._id)
+  res.json({ ok: true })
 })
 
 router.get('/occasions/upcoming', async (req, res) => {
