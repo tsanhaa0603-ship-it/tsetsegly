@@ -11,6 +11,7 @@ import { DEFAULT_CATALOG, calcTotal } from '../lib/flowers'
 import { DEFAULT_WRAPPINGS } from '../lib/wrappings'
 import { DEFAULT_SHAPES } from '../lib/shapes'
 import { wrapTypePrice } from '../lib/wrapTypes'
+import PreviewDock from '../components/builder/PreviewDock'
 import PromoBanner from '../components/PromoBanner'
 import { salePrice } from '../lib/promo'
 
@@ -84,9 +85,65 @@ export default function Build() {
     else setStep((s) => Math.max(s - 1, 1))
   }
 
+  // Бэлэн баглаа өөрийн зурагтай тул шууд харагдацгүй
+  const showPreview = !ready && step <= 3
+  const stepContent = (
+    <>
+      {step === 1 && (
+        <Step1Flowers
+          catalog={catalog}
+          selected={order.flowers}
+          onChange={(flowers) => setOrder((o) => ({ ...o, flowers }))}
+          onNext={next}
+        />
+      )}
+      {step === 2 && (
+        <Step2Wrapping
+          selectedType={order.wrapType}
+          onChangeType={(wrapType) => setOrder((o) => ({ ...o, wrapType }))}
+          selected={order.wrapping}
+          onChange={(wrapping) => setOrder((o) => ({ ...o, wrapping }))}
+          wrappings={wrappings}
+          onNext={next}
+          onPrev={prev}
+        />
+      )}
+      {step === 3 && (
+        <Step3Ribbon
+          selectedRibbon={order.ribbon}
+          onChangeRibbon={(ribbon) => setOrder((o) => ({ ...o, ribbon }))}
+          gift={order.gift}
+          onChangeGift={(gift) => setOrder((o) => ({ ...o, gift }))}
+          onNext={next}
+          onPrev={prev}
+        />
+      )}
+      {step === 4 && (
+        <Step4Delivery
+          delivery={order.delivery}
+          onChange={(delivery) => setOrder((o) => ({ ...o, delivery }))}
+          giftRecipientName={order.gift?.recipientName}
+          subtotal={subtotal}
+          onNext={next}
+          onPrev={prev}
+        />
+      )}
+      {step === 5 && (
+        <Step5Summary
+          order={order}
+          catalog={catalog}
+          wrappings={wrappings}
+          shapes={shapes}
+          onChange={(fields) => setOrder((o) => ({ ...o, ...fields }))}
+          onPrev={prev}
+        />
+      )}
+    </>
+  )
+
   return (
     <div className="min-h-screen bg-cream pt-24 pb-20 px-4">
-      <div className={`mx-auto ${step === 1 || step === 2 ? 'max-w-5xl' : 'max-w-3xl'}`}>
+      <div className={`mx-auto ${showPreview ? 'max-w-6xl' : 'max-w-3xl'}`}>
         {/* Page title */}
         <div className="text-center mb-10">
           <p className="font-cormorant tracking-[0.4em] text-xs uppercase text-gold-dark/60 mb-2">
@@ -108,55 +165,9 @@ export default function Build() {
 
         {/* Step content */}
         <div className="mt-8">
-          {step === 1 && (
-            <Step1Flowers
-              catalog={catalog}
-              selected={order.flowers}
-              onChange={(flowers) => setOrder((o) => ({ ...o, flowers }))}
-              onNext={next}
-            />
-          )}
-          {step === 2 && (
-            <Step2Wrapping
-              selectedType={order.wrapType}
-              onChangeType={(wrapType) => setOrder((o) => ({ ...o, wrapType }))}
-              selected={order.wrapping}
-              onChange={(wrapping) => setOrder((o) => ({ ...o, wrapping }))}
-              wrappings={wrappings}
-              onNext={next}
-              onPrev={prev}
-            />
-          )}
-          {step === 3 && (
-            <Step3Ribbon
-              selectedRibbon={order.ribbon}
-              onChangeRibbon={(ribbon) => setOrder((o) => ({ ...o, ribbon }))}
-              gift={order.gift}
-              onChangeGift={(gift) => setOrder((o) => ({ ...o, gift }))}
-              onNext={next}
-              onPrev={prev}
-            />
-          )}
-          {step === 4 && (
-            <Step4Delivery
-              delivery={order.delivery}
-              onChange={(delivery) => setOrder((o) => ({ ...o, delivery }))}
-              giftRecipientName={order.gift?.recipientName}
-              subtotal={subtotal}
-              onNext={next}
-              onPrev={prev}
-            />
-          )}
-          {step === 5 && (
-            <Step5Summary
-              order={order}
-              catalog={catalog}
-              wrappings={wrappings}
-              shapes={shapes}
-              onChange={(fields) => setOrder((o) => ({ ...o, ...fields }))}
-              onPrev={prev}
-            />
-          )}
+          {showPreview ? (
+            <PreviewDock order={order} catalog={catalog} wrappings={wrappings}>{stepContent}</PreviewDock>
+          ) : stepContent}
         </div>
       </div>
     </div>

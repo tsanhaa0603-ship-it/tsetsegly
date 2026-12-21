@@ -1,13 +1,8 @@
 import { useState } from 'react'
 import WizardNav from './WizardNav'
-import { ShapeSVG } from './BouquetShapes'
-import { WRAP_TYPES, findWrapType } from '../../lib/wrapTypes'
+import { WRAP_TYPES } from '../../lib/wrapTypes'
 import Price from '../Price'
 import { DEFAULT_WRAPPINGS, WRAP_CATEGORIES } from '../../lib/wrappings'
-
-function fmt(n) {
-  return '₮' + Number(n || 0).toLocaleString('mn-MN')
-}
 
 /* Боолтын зураг — файл байхгүй бол өнгөт талбар руу шилжинэ */
 function WrapVisual({ wrap, className = '', fallbackClassName = '' }) {
@@ -25,60 +20,6 @@ function WrapVisual({ wrap, className = '', fallbackClassName = '' }) {
     )
   }
   return <div className={`${className} ${fallbackClassName}`} style={{ background: wrap?.dot || '#E8DCC4' }} />
-}
-
-/* ─── Live Preview Panel ─── */
-function LivePreview({ typeId, wrappingId, wrappings }) {
-  const type = findWrapType(typeId)
-  const wrap = wrappings.find((w) => w.id === wrappingId)
-
-  return (
-    <div
-      className="rounded-2xl border border-gold-light/70 overflow-hidden h-full flex flex-col"
-      style={{ background: 'linear-gradient(160deg, #FEFCF7, #FAF7F2)' }}
-    >
-      <div className="px-4 pt-4 pb-2 border-b border-gold-light/60">
-        <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 text-center">
-          Таны баглаа
-        </p>
-      </div>
-
-      <div className="flex-1 flex items-center justify-center px-4 py-6">
-        <ShapeSVG
-          id="round"
-          bloom="#DDACAB"
-          wrap={wrap?.svgWrap ?? '#EFE5D0'}
-          ribbon="#C9A961"
-          style={{ width: 120, height: 150 }}
-        />
-      </div>
-
-      <div className="px-4 pb-4 flex flex-col gap-2">
-        {type && (
-          <div className="flex items-center gap-2 rounded-lg px-3 py-1.5" style={{ background: 'rgba(201,169,97,0.1)' }}>
-            <span className="text-gold-dark text-xs">◆</span>
-            <span className="font-cormorant text-sm text-ink/70">{type.name}</span>
-            <span className="font-cormorant text-xs text-ink/35 ml-auto">+{fmt(type.price)}</span>
-          </div>
-        )}
-        {wrap && (
-          <div className="flex items-center gap-2 rounded-lg px-3 py-1.5" style={{ background: 'rgba(201,169,97,0.08)' }}>
-            <WrapVisual
-              wrap={wrap}
-              className="w-9 h-6 rounded-md object-cover border border-white/60 shadow-sm flex-shrink-0"
-            />
-            <span className="font-cormorant text-sm text-ink/70 truncate">{wrap.name}</span>
-            <span className="font-cormorant text-xs text-ink/35 ml-auto flex-shrink-0">+{fmt(wrap.price)}</span>
-          </div>
-        )}
-        {!typeId && !wrappingId && (
-          <p className="font-cormorant text-xs text-ink/30 text-center tracking-wide">
-            Сонголтоо хийснээр<br />урьдчилан харагдана
-          </p>
-        )}
-      </div>
-    </div>
-  )
 }
 
 /* ─── Main Component ─── */
@@ -100,9 +41,7 @@ export default function Step2Wrapping({
 
   return (
     <div>
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* Left column */}
-        <div className="flex-1 min-w-0 flex flex-col gap-8">
+      <div className="flex flex-col gap-8">
 
           {/* ── Section 1: Боолтын төрөл ── */}
           <div>
@@ -174,7 +113,7 @@ export default function Step2Wrapping({
             </div>
 
             {/* Боолтын карт — зураг дүүрэн */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {visible.map((w) => {
                 const active = selected === w.id
                 return (
@@ -215,15 +154,6 @@ export default function Step2Wrapping({
               })}
             </div>
           </div>
-        </div>
-
-        {/* Right column: live preview */}
-        <div className="lg:w-52 lg:sticky lg:top-24 lg:self-start">
-          <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-2 text-center lg:hidden">
-            Урьдчилан харах
-          </p>
-          <LivePreview typeId={selectedType} wrappingId={selected} wrappings={catalog} />
-        </div>
       </div>
 
       <WizardNav onNext={onNext} onPrev={onPrev} nextDisabled={!canProceed} nextLabel="Туузаа сонгох →" />
