@@ -46,6 +46,7 @@ export function PreviewCard({ order, catalog, wrappings, className = '' }) {
 /* Компьютерт хажуугийн багана, утсанд дарж томруулдаг жижиг зураг */
 export default function PreviewDock({ order, catalog, wrappings, children }) {
   const [open, setOpen] = useState(false)
+  const [overFooter, setOverFooter] = useState(false)
   const hasFlowers = Object.values(order.flowers).some((q) => q > 0)
 
   useEffect(() => {
@@ -54,6 +55,18 @@ export default function PreviewDock({ order, catalog, wrappings, children }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
+
+  /* Доод хэсэг жижиг зургийн доогуур орж ирэхэд зургийг нууна (80px = bottom-20) */
+  useEffect(() => {
+    const footer = document.querySelector('footer')
+    if (!footer) return
+    const io = new IntersectionObserver(
+      ([e]) => setOverFooter(e.isIntersecting),
+      { rootMargin: '0px 0px -80px 0px' },
+    )
+    io.observe(footer)
+    return () => io.disconnect()
+  }, [])
 
   return (
     <div className="lg:flex lg:gap-8">
@@ -68,7 +81,7 @@ export default function PreviewDock({ order, catalog, wrappings, children }) {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Баглаагаа томоор харах"
-          className="lg:hidden fixed right-3 bottom-20 z-40 w-[72px] rounded-2xl border-2 border-gold-mid/70 shadow-xl bg-cream overflow-hidden active:scale-95 transition-transform"
+          className={`lg:hidden fixed right-3 bottom-20 z-40 w-[72px] rounded-2xl border-2 border-gold-mid/70 shadow-xl bg-cream overflow-hidden active:scale-95 transition-all duration-200 ${overFooter ? 'invisible opacity-0' : ''}`}
         >
           <BouquetPreview {...previewProps(order, catalog, wrappings)} className="block w-full h-auto" />
         </button>
