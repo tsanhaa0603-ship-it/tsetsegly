@@ -11,6 +11,7 @@ import { flattenCatalog } from '../lib/flowers'
 import { DEFAULT_CATALOG } from '../lib/flowers'
 import { DEFAULT_WRAPPINGS } from '../lib/wrappings'
 import { DEFAULT_SHAPES } from '../lib/shapes'
+import { readyOrderState } from '../lib/readyOrder'
 
 function fmt(n) {
   return '₮' + Number(n || 0).toLocaleString('mn-MN')
@@ -174,7 +175,7 @@ export default function ReadyBouquetDetail() {
 
             {/* Үйлдэл */}
             <button
-              onClick={() => navigate('/build', { state: { preset: bouquet.preset, startStep: 3 } })}
+              onClick={() => navigate('/build', { state: readyOrderState(bouquet) })}
               className="group relative w-full py-4 font-cormorant text-base tracking-widest uppercase overflow-hidden rounded-xl"
             >
               <span className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #F4EBD3, #C9A961, #8A6E2F)' }} />

@@ -2,6 +2,7 @@ import { Router } from 'express'
 import Order from '../models/Order.js'
 import auth from '../middleware/auth.js'
 import { notifyNewOrder } from '../services/notify.js'
+import ReadyBouquet from '../models/ReadyBouquet.js'
 import { findShortages } from '../services/stock.js'
 import { optionalCustomer } from '../middleware/customerAuth.js'
 import Customer from '../models/Customer.js'
@@ -24,6 +25,20 @@ router.post('/', optionalCustomer, async (req, res) => {
       return res.status(400).json({ error: 'Хүргэлтийн бүс, хаяг, хүлээн авагчийн утас шаардлагатай' })
     }
     const flowers = Array.isArray(b.flowers) ? b.flowers : []
+    // Бэлэн баглааны нэр, үнийг хөтчөөс биш, өгөгдлийн сангаас авна
+    let ready = null
+    if (b.readyBouquet?.id) {
+      const id = String(b.readyBouquet.id)
+      ready = /^[a-f\d]{24}$/i.test(id) ? await ReadyBouquet.findOne({ _id: id, active: true }).lean() : null
+      if (!ready) return res.status(400).json({ error: 'Энэ баглаа одоогоор захиалах боломжгүй байна' })
+      const expected = ready.price - Math.max(0, Number(b.discount) || 0) + (Number(b.deliveryFee) || 0)
+      if (Number(b.readyBouquet.price) !== ready.price || Number(b.totalPrice) !== expected) {
+        return res.status(409).json({ error: 'Баглааны үнэ өөрчлөгдсөн байна. Баглаагаа дахин сонгоно уу' })
+      }
+    } else if (!flowers.some((f) => Number(f?.qty) > 0)) {
+      // Баглаагүй захиалга зөвхөн хүргэлтийн үнээр төлөгдөхөөс сэргийлнэ
+      return res.status(400).json({ error: 'Баглаа сонгогдоогүй байна. Хуудсаа шинэчлээд дахин сонгоно уу' })
+    }
     // Үлдэгдэл хүрэлцэх эсэхийг шалгана
     const shortages = await findShortages(flowers)
     if (shortages.length) {
@@ -51,6 +66,9 @@ router.post('/', optionalCustomer, async (req, res) => {
       },
       couponCode,
       flowers,
+      readyBouquet: ready
+        ? { id: String(ready._id), name: ready.name, contents: ready.contents, price: ready.price }
+        : undefined,
       bouquetShape: b.bouquetShape || '',
       wrapType: ['simple', 'fancy'].includes(b.wrapType) ? b.wrapType : '',
       wrapping: b.wrapping || '',

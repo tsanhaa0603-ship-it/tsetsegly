@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { bouquetImages } from '../lib/bouquetImages'
 import { fetchReadyBouquets } from '../lib/api'
 import Price from '../components/Price'
+import { readyOrderState } from '../lib/readyOrder'
 
 function GoldOrb({ className }) {
   return (
@@ -32,7 +33,7 @@ export default function ReadyBouquets() {
 
   function choose(b) {
     // Баглааны тохиргоог configurator-т дамжуулж, алхам 3 руу шилжинэ
-    navigate('/build', { state: { preset: b.preset, startStep: 3 } })
+    navigate('/build', { state: readyOrderState(b) })
   }
 
   return (

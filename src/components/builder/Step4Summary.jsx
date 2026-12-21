@@ -74,7 +74,12 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
   const wrappingCost = wrappingItem?.price || 0
   const wrapTypeItem = findWrapType(order.wrapType)
   const wrapTypeCost = wrapTypeItem?.price || 0
-  const subtotal = flowerTotal + wrappingCost + wrapTypeCost
+  // Бэлэн баглаа тогтсон үнэтэй — бүрэлдэхүүнээс нь дахин бодохгүй
+  const ready = order.ready || null
+  const subtotal = ready ? ready.price : flowerTotal + wrappingCost + wrapTypeCost
+  const analyticsItems = ready
+    ? [{ item_id: ready.slug || ready.id, item_name: ready.name, price: ready.price, quantity: 1 }]
+    : toItems(selectedFlowers)
   const promoOn = isPromoActive()
   const promoDiscount = discountOf(subtotal)       // дэлгүүрийн хямдрал
   // Баярын код нь дэлгүүрийн хямдралтай давхардахгүй
@@ -126,7 +131,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
       const { id } = await createOrder(buildOrderPayload(fullOrder, catalog))
       setGiftId(id)
       if (couponDiscount) setPendingCoupon(null)
-      trackBeginCheckout({ value: grandTotal, items: toItems(selectedFlowers) })
+      trackBeginCheckout({ value: grandTotal, items: analyticsItems })
       // Захиалга үүссэн — QPay төлбөрийн цонх нээнэ
       setShowQpay(true)
     } catch (err) {
@@ -137,6 +142,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
       }
       // Backend холбогдоогүй бол localStorage-д хадгална (offline fallback — төлбөргүй)
       const id = saveGift({
+        ready,
         flowers: order.flowers,
         shape: order.shape,
         wrapType: order.wrapType,
@@ -162,7 +168,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
     setShowQpay(false)
     setPaid(true)
     setSubmitted(true)
-    trackPurchase({ orderId: giftId, value: grandTotal, items: toItems(selectedFlowers) })
+    trackPurchase({ orderId: giftId, value: grandTotal, items: analyticsItems })
   }
 
   async function copyLink() {
@@ -291,8 +297,23 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
       <div className="rounded-2xl border border-gold-light/80 overflow-hidden mb-6"
         style={{ background: 'linear-gradient(160deg, #FEFCF7, #FAF7F2)' }}
       >
+        {/* Бэлэн баглаа */}
+        {ready && (
+          <div className="px-5 py-4 border-b border-gold-light/60 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {ready.image && <img src={ready.image} alt="" className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />}
+              <div>
+                <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-0.5">Бэлэн баглаа</p>
+                <p className="font-cormorant text-base text-ink">{ready.name}</p>
+                <p className="font-cormorant text-sm text-ink/50">{ready.contents}</p>
+              </div>
+            </div>
+            <span className="font-cormorant text-base text-gold-dark">{fmt(ready.price)}</span>
+          </div>
+        )}
+
         {/* Flowers */}
-        <div className="px-5 py-4 border-b border-gold-light/60">
+        {!ready && <div className="px-5 py-4 border-b border-gold-light/60">
           <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-3">Цэцгүүд</p>
           <div className="flex flex-col gap-2">
             {selectedFlowers.map((f) => (
@@ -312,7 +333,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
               </div>
             ))}
           </div>
-        </div>
+        </div>}
 
         {/* Shape */}
         {order.shape && (() => {
@@ -340,7 +361,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
         })()}
 
         {/* Боолтын төрөл */}
-        {wrapTypeItem && (
+        {!ready && wrapTypeItem && (
           <div className="px-5 py-4 border-b border-gold-light/60 flex items-center justify-between">
             <div>
               <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-0.5">Боолтын төрөл</p>
@@ -351,13 +372,13 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
         )}
 
         {/* Wrapping */}
-        <div className="px-5 py-4 border-b border-gold-light/60 flex items-center justify-between">
+        {!ready && <div className="px-5 py-4 border-b border-gold-light/60 flex items-center justify-between">
           <div>
             <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-0.5">Боолтын цаас</p>
             <p className="font-cormorant text-base text-ink">{wrappingItem?.name}</p>
           </div>
           <span className="font-cormorant text-base text-gold-dark">{fmt(wrappingCost)}</span>
-        </div>
+        </div>}
 
         {/* Ribbon */}
         <div className="px-5 py-4 border-b border-gold-light/60 flex items-center justify-between">

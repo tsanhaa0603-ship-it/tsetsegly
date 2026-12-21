@@ -4,6 +4,7 @@ import Hero from '../components/Hero'
 import { fetchReadyBouquets } from '../lib/api'
 import Price from '../components/Price'
 import PromoBanner from '../components/PromoBanner'
+import { readyOrderState } from '../lib/readyOrder'
 
 /* slug байхгүй баглаа дээр /ready/undefined руу заасан
    эвдэрсэн холбоос үүсгэхгүй — энгийн элемент болгож харуулна. */
@@ -58,7 +59,7 @@ function ReadySection() {
                 <div className="flex items-center justify-between mt-3">
                   <Price value={b.price} className="font-playfair text-lg" style={{ color: '#8A6E2F' }} />
                   <button
-                    onClick={() => navigate('/build', { state: { preset: b.preset, startStep: 3 } })}
+                    onClick={() => navigate('/build', { state: readyOrderState(b) })}
                     className="font-cormorant text-sm tracking-widest uppercase text-gold-dark border-b border-gold-mid/50 hover:border-gold-mid transition-colors pb-0.5"
                   >
                     Сонгох →
