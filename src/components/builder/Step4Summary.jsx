@@ -9,6 +9,7 @@ import { PROMO, isPromoActive, discountOf } from '../../lib/promo'
 import { createOrder, buildOrderPayload } from '../../lib/api'
 import { flattenCatalog, calcTotal } from '../../lib/flowers'
 import { calcDeliveryFee, findZone, findSlot, formatDate } from '../../lib/delivery'
+import { normalizePhone, PHONE_ERROR } from '../../lib/phone'
 import { trackBeginCheckout, trackPurchase, toItems } from '../../lib/analytics'
 import QpayModal from './QpayModal'
 import { OCCASION_TYPES } from '../../lib/occasions'
@@ -104,7 +105,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
   function validate() {
     const e = {}
     if (!order.name.trim()) e.name = 'Нэрээ оруулна уу'
-    if (!order.phone.trim() || !/^\d{8}$/.test(order.phone.trim())) e.phone = '8 оронтой дугаар оруулна уу'
+    if (!normalizePhone(order.phone)) e.phone = PHONE_ERROR
     return e
   }
 
@@ -642,8 +643,9 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
               type="tel"
               value={order.phone}
               onChange={(e) => { onChange({ phone: e.target.value }); setErrors((err) => ({ ...err, phone: '' })) }}
-              placeholder="8 оронтой дугаар"
-              maxLength={8}
+              placeholder="8844 4310 эсвэл +82 10 1234 5678"
+              autoComplete="tel"
+              maxLength={24}
               className={`w-full rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 bg-white/60 focus:outline-none transition-colors ${errors.phone ? 'border-red-300' : 'border-gold-light/80 focus:border-gold-mid'}`}
             />
             {errors.phone && <p className="font-cormorant text-xs text-red-400 mt-1">{errors.phone}</p>}

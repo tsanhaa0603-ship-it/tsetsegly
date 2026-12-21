@@ -13,6 +13,7 @@ import customerRoutes from './routes/customers.js'
 import adminRoutes from './routes/admin.js'
 import messengerRoutes from './routes/messenger.js'
 import socialRoutes from './routes/social.js'
+import contactRoutes from './routes/contact.js'
 
 const app = express()
 
@@ -27,6 +28,9 @@ app.use(
     },
   })
 )
+
+// DB хэрэггүй тул холболтын шалгалтаас өмнө
+app.use('/api/contact', contactRoutes)
 
 // ── DB холболтыг хүсэлт бүрийн өмнө баталгаажуулна (serverless-д cold start бүрт, cached) ──
 app.use(async (req, res, next) => {

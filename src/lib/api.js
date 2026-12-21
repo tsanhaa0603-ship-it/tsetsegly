@@ -6,6 +6,7 @@ import { DEFAULT_CATALOG, flattenCatalog } from './flowers'
 import { DEFAULT_WRAPPINGS } from './wrappings'
 import { DEFAULT_SHAPES } from './shapes'
 import { customerAuthHeader } from './customer'
+import { normalizePhone } from './phone'
 
 const API = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '')
 
@@ -46,7 +47,7 @@ export function buildOrderPayload(order, catalog = DEFAULT_CATALOG) {
     photos: g.photos || [],
     totalPrice: order.total || 0,
     customerName: order.name || '',
-    customerPhone: order.phone || '',
+    customerPhone: normalizePhone(order.phone),
     deliveryFee: order.deliveryFee || 0,
     discount: order.discount || 0,
     promo: order.promo || '',
@@ -64,6 +65,24 @@ export function buildOrderPayload(order, catalog = DEFAULT_CATALOG) {
       date: dv.date || '',
       slot: dv.slot || '',
     },
+  }
+}
+
+/* "Холбоо барих" маягтын мессеж илгээх */
+export async function sendContactMessage(form) {
+  let res
+  try {
+    res = await fetch(`${API}/api/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form),
+    })
+  } catch {
+    throw new Error('Мессеж илгээгдсэнгүй. Интернэтээ шалгах эсвэл 8844 4310 дугаарт залгана уу')
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body.error || 'Мессеж илгээгдсэнгүй. 8844 4310 дугаарт залгана уу')
   }
 }
 

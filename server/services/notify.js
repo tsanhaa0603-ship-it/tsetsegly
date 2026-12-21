@@ -56,7 +56,7 @@ async function post(url, body, headers = {}) {
 async function sendTelegram(html) {
   const token = process.env.TELEGRAM_BOT_TOKEN
   const chatIds = (process.env.TELEGRAM_CHAT_ID || '').split(',').map((s) => s.trim()).filter(Boolean)
-  if (!token || !chatIds.length) return
+  if (!token || !chatIds.length) return false
   await Promise.all(
     chatIds.map((chat_id) =>
       post(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -67,12 +67,13 @@ async function sendTelegram(html) {
       })
     )
   )
+  return true
 }
 
 async function sendEmail(subject, html) {
   const key = process.env.RESEND_API_KEY
   const to = (process.env.NOTIFY_EMAIL_TO || '').split(',').map((s) => s.trim()).filter(Boolean)
-  if (!key || !to.length) return
+  if (!key || !to.length) return false
   await post(
     'https://api.resend.com/emails',
     {
@@ -83,9 +84,11 @@ async function sendEmail(subject, html) {
     },
     { Authorization: `Bearer ${key}` }
   )
+  return true
 }
 
-/* Бүх сувгаар зэрэг илгээнэ; нэг нь унавал нөгөө нь явсаар байна */
+/* Бүх сувгаар зэрэг илгээнэ; нэг нь унавал нөгөө нь явсаар байна.
+   Ядаж нэг сувгаар хүрсэн бол true буцаана. */
 async function broadcast(title, lines) {
   const tgText = [`<b>${esc(title)}</b>`, '', ...lines, '', ADMIN_URL].join('\n')
   const emailHtml =
@@ -98,14 +101,16 @@ async function broadcast(title, lines) {
       console.error(`Мэдэгдэл (${i === 0 ? 'Telegram' : 'имэйл'}) амжилтгүй:`, r.reason?.message)
     }
   })
+  return results.some((r) => r.status === 'fulfilled' && r.value)
 }
 
 /* Ерөнхий мэдэгдэл (жишээ нь Messenger bot-оос). lines — HTML-д аюулгүй болгоогүй мөрүүд. */
 export async function notifyAdmin(title, lines = []) {
   try {
-    await broadcast(title, lines.filter(Boolean).map(esc))
+    return await broadcast(title, lines.filter(Boolean).map(esc))
   } catch (e) {
     console.error('notifyAdmin:', e.message)
+    return false
   }
 }
 
