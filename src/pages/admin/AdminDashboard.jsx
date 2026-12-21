@@ -1,31 +1,44 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { fetchOrders, updateOrderStatus, clearToken, AuthError } from '../../lib/api'
+import { useNavigate } from 'react-router-dom'
+import { fetchOrders, updateOrderStatus, AuthError } from '../../lib/api'
 import { STATUSES, getStatus, formatTugrik, formatDate, isToday } from '../../lib/orderStatus'
+import { findSlot, formatDate as formatDeliveryDate } from '../../lib/delivery'
+import { ubToday } from '../../lib/promo'
+import AdminLayout from '../../components/admin/AdminLayout'
 import OrderDetailModal from '../../components/admin/OrderDetailModal'
+import { StageStrip, TodayDeliveries, RevenueCard } from '../../components/admin/OrderSummary'
 
-/* ── Stat card ── */
-function StatCard({ label, value, accent }) {
+function StatusLabel({ status }) {
+  const s = getStatus(status)
   return (
-    <div className="rounded-2xl border border-gold-mid/15 p-5" style={{ background: 'linear-gradient(160deg, #232323, #1A1A1A)' }}>
-      <p className="font-cormorant text-sm text-cream/45 tracking-wide">{label}</p>
-      <p className="font-playfair text-3xl mt-1" style={{ color: accent || '#F5EFE0' }}>{value}</p>
-    </div>
+    <span className="inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap" style={{ color: s.tone }}>
+      <span className="w-2 h-2 rounded-full" style={{ background: s.tone }} />{s.label}
+    </span>
   )
 }
 
-/* ── Status badge ── */
-function StatusBadge({ status }) {
-  const s = getStatus(status)
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 font-cormorant text-sm px-2.5 py-1 rounded-full whitespace-nowrap"
-      style={{ background: `${s.color}1A`, color: s.color, border: `1px solid ${s.color}40` }}
-    >
-      <span className="w-1.5 h-1.5 rounded-full" style={{ background: s.color }} />
-      {s.label}
-    </span>
-  )
+/* Захиалгын цэцгийн зураг (байхгүй бол баглаа) */
+function OrderThumb({ order }) {
+  const src = (order.flowers || []).find((f) => f.image)?.image || '/admin/stage-4.webp'
+  return <img src={src} alt="" loading="lazy" className="w-11 h-11 rounded-lg object-cover bg-leaf-50 flex-shrink-0" />
+}
+
+/* Өнөөдрийг оролцуулсан сүүлийн n хоногийн огноо (YYYY-MM-DD) */
+function lastDays(n) {
+  const now = Date.now()
+  return Array.from({ length: n }, (_, i) => ubToday(new Date(now - (n - 1 - i) * 86400000)))
+}
+
+/* 12/22, өөр онд бол 2025/12/22 */
+function shortDay(iso) {
+  const [y, m, d] = iso.split('-').map(Number)
+  return `${iso.slice(0, 4) === ubToday().slice(0, 4) ? '' : `${y}/`}${m}/${d}`
+}
+
+function deliveryText(o) {
+  if (!o.delivery?.date) return ''
+  const slot = findSlot(o.delivery.slot)
+  return `${o.delivery.date === ubToday() ? 'өнөөдөр' : shortDay(o.delivery.date)}${slot ? ` ${slot.label}` : ''}`
 }
 
 export default function AdminDashboard() {
@@ -39,11 +52,6 @@ export default function AdminDashboard() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [sortDesc, setSortDesc] = useState(true)
-
-  function logout() {
-    clearToken()
-    navigate('/admin/login', { replace: true })
-  }
 
   useEffect(() => {
     let active = true
@@ -70,17 +78,36 @@ export default function AdminDashboard() {
       setOrders((prev) => prev.map((o) => (o._id === id ? { ...o, status: updated.status } : o)))
       setSelected((prev) => (prev && prev._id === id ? { ...prev, status: updated.status } : prev))
     } catch (err) {
-      if (err instanceof AuthError) navigate('/admin/login', { replace: true })
+      if (err instanceof AuthError) { navigate('/admin/login', { replace: true }); return }
+      throw err // цонхонд алдааг харуулна
     }
   }
 
   // ── Stats ──
-  const stats = useMemo(() => ({
-    total: orders.length,
-    today: orders.filter((o) => isToday(o.createdAt)).length,
-    revenue: orders.reduce((sum, o) => sum + (o.totalPrice || 0), 0),
-    fresh: orders.filter((o) => o.status === 'new').length,
-  }), [orders])
+  const stats = useMemo(() => {
+    const today = ubToday()
+    const counts = {}
+    const byDay = {}
+    let total = 0
+    let paid = 0
+    for (const o of orders) {
+      const sum = o.totalPrice || 0
+      counts[o.status] = (counts[o.status] || 0) + 1
+      total += sum
+      if (o.paymentStatus === 'paid') paid += sum
+      if (o.createdAt) {
+        const d = (byDay[ubToday(new Date(o.createdAt))] ||= { sum: 0, count: 0 })
+        d.sum += sum
+        d.count += 1
+      }
+    }
+    const days = lastDays(14).map((date) => ({ date, sum: 0, count: 0, ...byDay[date] }))
+    return {
+      counts, total, paid, days,
+      today: orders.filter((o) => isToday(o.createdAt)).length,
+      deliveries: orders.filter((o) => o.delivery?.date === today),
+    }
+  }, [orders])
 
   // ── Filtered + sorted ──
   const visible = useMemo(() => {
@@ -105,161 +132,91 @@ export default function AdminDashboard() {
   }, [orders, search, statusFilter, sortDesc])
 
   return (
-    <div className="min-h-screen" style={{ background: '#161616', color: '#F5EFE0' }}>
-      {/* Header */}
-      <header className="border-b border-gold-mid/15 sticky top-0 z-20 backdrop-blur-sm" style={{ background: 'rgba(22,22,22,0.9)' }}>
-        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
-          <div className="flex items-baseline gap-3">
-            <span className="font-playfair italic text-2xl" style={{
-              background: 'linear-gradient(135deg, #F4EBD3, #C9A961, #8A6E2F)',
-              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-            }}>Tsetsegly</span>
-            <span className="font-cormorant tracking-[0.3em] text-xs uppercase text-cream/40">Админ</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to="/admin/customers"
-              className="font-cormorant text-sm tracking-widest uppercase text-cream/50 hover:text-cream transition-colors"
-            >
-              👥 Хэрэглэгч
-            </Link>
-            <Link
-              to="/admin/ready"
-              className="font-cormorant text-sm tracking-widest uppercase text-cream/50 hover:text-cream transition-colors"
-            >
-              💐 Бэлэн
-            </Link>
-            <Link
-              to="/admin/wrappings"
-              className="font-cormorant text-sm tracking-widest uppercase text-cream/50 hover:text-cream transition-colors"
-            >
-              🎀 Боолт
-            </Link>
-            <Link
-              to="/admin/shapes"
-              className="font-cormorant text-sm tracking-widest uppercase text-cream/50 hover:text-cream transition-colors"
-            >
-              💠 Хэлбэр
-            </Link>
-            <Link
-              to="/admin/flowers"
-              className="font-cormorant text-sm tracking-widest uppercase text-cream/50 hover:text-cream transition-colors"
-            >
-              🌸 Цэцэг
-            </Link>
-            <button
-              onClick={logout}
-              className="font-cormorant text-sm tracking-widest uppercase text-cream/50 hover:text-cream border border-gold-mid/25 hover:border-gold-mid/50 rounded-lg px-4 py-1.5 transition-colors"
-            >
-              Гарах
-            </button>
-          </div>
-        </div>
-      </header>
+    <AdminLayout>
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="adm-title">Захиалга</h1>
+        <p className="text-leaf-950/70">{formatDeliveryDate(ubToday())}{!loading && !error && `. Өнөөдөр ${stats.today} захиалга ирсэн`}</p>
+      </div>
 
-      <main className="max-w-6xl mx-auto px-5 py-8">
-        {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <StatCard label="Нийт захиалга" value={stats.total} />
-          <StatCard label="Өнөөдрийн захиалга" value={stats.today} accent="#3B82F6" />
-          <StatCard label="Нийт орлого" value={formatTugrik(stats.revenue)} accent="#C9A961" />
-          <StatCard label="Шинэ захиалга" value={stats.fresh} accent="#EAB308" />
+      {loading ? (
+        <p className="text-center py-24 text-leaf-950/70">Захиалгуудыг уншиж байна…</p>
+      ) : error ? (
+        <div className="text-center py-24">
+          <p className="text-red-700">{error}</p>
+          <button onClick={() => window.location.reload()} className="mt-4 rounded-lg bg-leaf-900 text-white px-5 py-2.5">Дахин ачаалах</button>
         </div>
+      ) : (
+        <>
+          <StageStrip counts={stats.counts} active={statusFilter} onSelect={setStatusFilter} />
 
-        {/* Filters */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-5">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="🔍 Нэр эсвэл утсаар хайх…"
-            className="flex-1 rounded-xl border border-gold-mid/20 bg-black/30 text-cream font-cormorant text-base px-4 py-2.5 placeholder-cream/25 focus:outline-none focus:border-gold-mid transition-colors"
-          />
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-gold-mid/20 bg-black/30 text-cream font-cormorant text-base px-4 py-2.5 focus:outline-none focus:border-gold-mid"
-          >
-            <option value="all" style={{ background: '#1A1A1A' }}>Бүх статус</option>
-            {STATUSES.map((s) => (
-              <option key={s.id} value={s.id} style={{ background: '#1A1A1A' }}>{s.emoji} {s.label}</option>
-            ))}
-          </select>
-          <button
-            onClick={() => setSortDesc((v) => !v)}
-            className="rounded-xl border border-gold-mid/20 bg-black/30 text-cream/70 font-cormorant text-base px-4 py-2.5 hover:border-gold-mid/50 transition-colors whitespace-nowrap"
-          >
-            Огноо {sortDesc ? '↓ Шинэ' : '↑ Хуучин'}
-          </button>
-        </div>
-
-        {/* Table / states */}
-        {loading ? (
-          <div className="text-center py-20 font-cormorant text-cream/40 animate-pulse">Уншиж байна…</div>
-        ) : error ? (
-          <div className="text-center py-20 font-cormorant text-red-400">⚠ {error}</div>
-        ) : visible.length === 0 ? (
-          <div className="text-center py-20 font-cormorant text-cream/40">
-            {orders.length === 0 ? 'Захиалга алга байна' : 'Хайлтад тохирох захиалга олдсонгүй'}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-gold-mid/15 overflow-hidden" style={{ background: '#1C1C1C' }}>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-gold-mid/15 font-cormorant text-xs uppercase tracking-wider text-cream/40">
-                    <th className="px-4 py-3 font-medium">№</th>
-                    <th className="px-4 py-3 font-medium">Огноо</th>
-                    <th className="px-4 py-3 font-medium">Хэрэглэгч</th>
-                    <th className="px-4 py-3 font-medium">Утас</th>
-                    <th className="px-4 py-3 font-medium text-right">Нийт үнэ</th>
-                    <th className="px-4 py-3 font-medium">Статус</th>
-                    <th className="px-4 py-3 font-medium text-right">Үйлдэл</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((o, i) => (
-                    <tr
-                      key={o._id}
-                      onClick={() => setSelected(o)}
-                      className="border-b border-gold-mid/8 hover:bg-gold-mid/5 cursor-pointer transition-colors"
-                    >
-                      <td className="px-4 py-3 font-cormorant text-cream/40">{i + 1}</td>
-                      <td className="px-4 py-3 font-cormorant text-cream/70 text-sm whitespace-nowrap">{formatDate(o.createdAt)}</td>
-                      <td className="px-4 py-3 font-cormorant text-cream">{o.customerName}</td>
-                      <td className="px-4 py-3 font-cormorant text-cream/70 whitespace-nowrap">{o.customerPhone}</td>
-                      <td className="px-4 py-3 font-cormorant text-gold-mid text-right whitespace-nowrap">{formatTugrik(o.totalPrice)}</td>
-                      <td className="px-4 py-3"><StatusBadge status={o.status} /></td>
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          onClick={(e) => { e.stopPropagation(); setSelected(o) }}
-                          className="font-cormorant text-sm text-gold-mid hover:text-gold-light border-b border-gold-mid/40 hover:border-gold-light transition-colors whitespace-nowrap"
-                        >
-                          Дэлгэрэнгүй
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <div className="mt-5 grid gap-5 grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_310px] items-start">
+            <div className="contents xl:grid xl:grid-cols-[minmax(0,1fr)] xl:gap-5 xl:order-2">
+              <div className="order-1"><TodayDeliveries orders={stats.deliveries} onOpen={setSelected} /></div>
+              <div className="order-3"><RevenueCard total={stats.total} paid={stats.paid} days={stats.days} /></div>
             </div>
-          </div>
-        )}
 
-        {!loading && !error && visible.length > 0 && (
-          <p className="font-cormorant text-sm text-cream/30 mt-4 text-center">
-            {visible.length} / {orders.length} захиалга
-          </p>
-        )}
-      </main>
+            <section className="bg-white rounded-2xl overflow-hidden min-w-0 order-2 xl:order-1" aria-label="Захиалгын жагсаалт">
+              <div className="flex flex-col sm:flex-row gap-3 p-4 sm:p-5">
+                <input type="search" value={search} onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Нэр эсвэл утсаар хайх" aria-label="Захиалга хайх" className="adm-input sm:flex-1" />
+                <div className="flex gap-3">
+                  <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Явцаар шүүх" className="adm-input sm:w-44">
+                    <option value="all">Бүх явц</option>
+                    {STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                  </select>
+                  <button onClick={() => setSortDesc((v) => !v)}
+                    className="rounded-lg border border-leaf-900/20 px-3.5 py-2 text-sm whitespace-nowrap hover:bg-leaf-50">
+                    {sortDesc ? 'Шинэ нь эхэнд' : 'Хуучин нь эхэнд'}
+                  </button>
+                </div>
+              </div>
+
+              {visible.length === 0 ? (
+                <p className="text-center px-5 py-16 text-leaf-950/70">
+                  {orders.length === 0 ? 'Захиалга хараахан ирээгүй байна.' : 'Тохирох захиалга олдсонгүй. Хайлт, шүүлтээ өөрчилнө үү.'}
+                </p>
+              ) : (
+                <ul className="border-t border-leaf-900/10 divide-y divide-leaf-900/10">
+                  {visible.map((o) => (
+                    <li key={o._id}>
+                      <button onClick={() => setSelected(o)}
+                        className="w-full text-left px-4 sm:px-5 py-3 flex items-center gap-3 sm:gap-4 hover:bg-leaf-50 transition-colors">
+                        <OrderThumb order={o} />
+                        <span className="flex-1 min-w-0 grid md:grid-cols-[minmax(0,1fr)_206px] md:gap-4 md:items-center">
+                          <span className="min-w-0">
+                            <span className="block font-medium truncate">{o.customerName}</span>
+                            <span className="block text-sm text-leaf-950/70">{o.customerPhone}</span>
+                          </span>
+                          <span className="min-w-0 text-sm text-leaf-950/70">
+                            <span className="block truncate">{deliveryText(o) && `Хүргэх ${deliveryText(o)}`}</span>
+                            <span className="hidden md:block">Ирсэн {o.createdAt && `${shortDay(ubToday(new Date(o.createdAt)))} ${formatDate(o.createdAt).slice(-5)}`}</span>
+                          </span>
+                        </span>
+                        <span className="text-right flex-shrink-0 md:flex md:flex-row-reverse md:items-center md:gap-5">
+                          <span className="block md:w-24">
+                            <span className="block font-medium whitespace-nowrap">{formatTugrik(o.totalPrice)}</span>
+                            <span className={`block text-[13px] ${o.paymentStatus === 'paid' ? 'text-emerald-800' : 'text-leaf-950/70'}`}>
+                              {o.paymentStatus === 'paid' ? 'Төлсөн' : 'Төлөөгүй'}
+                            </span>
+                          </span>
+                          <span className="block md:w-[124px] md:text-left"><StatusLabel status={o.status} /></span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {visible.length > 0 && (
+                <p className="text-sm text-leaf-950/70 px-5 py-4 border-t border-leaf-900/10">{orders.length} захиалгаас {visible.length} харагдаж байна</p>
+              )}
+            </section>
+          </div>
+        </>
+      )}
 
       {selected && (
-        <OrderDetailModal
-          order={selected}
-          onClose={() => setSelected(null)}
-          onStatusChange={handleStatusChange}
-        />
+        <OrderDetailModal order={selected} onClose={() => setSelected(null)} onStatusChange={handleStatusChange} />
       )}
-    </div>
+    </AdminLayout>
   )
 }
