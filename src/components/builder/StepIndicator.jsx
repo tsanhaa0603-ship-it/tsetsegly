@@ -31,7 +31,7 @@ export default function StepIndicator({ current, total }) {
                 {done ? '✓' : num}
               </div>
               <span
-                className={`text-xs font-cormorant tracking-widest uppercase transition-colors duration-300 ${
+                className={`text-[11px] sm:text-xs font-cormorant tracking-wide sm:tracking-widest uppercase transition-colors duration-300 ${
                   active ? 'text-gold-dark font-medium' : done ? 'text-ink/50' : 'text-ink/30'
                 }`}
               >
@@ -41,7 +41,7 @@ export default function StepIndicator({ current, total }) {
 
             {/* Connector line */}
             {num < total && (
-              <div className="w-5 sm:w-10 md:w-16 h-px mb-5 mx-1">
+              <div className="w-4 sm:w-10 md:w-16 h-px mb-5 mx-0.5 sm:mx-1">
                 <div
                   className="h-full transition-all duration-500"
                   style={{

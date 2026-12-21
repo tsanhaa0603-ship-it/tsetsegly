@@ -68,7 +68,7 @@ export default function PreviewDock({ order, catalog, wrappings, children }) {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Баглаагаа томоор харах"
-          className="lg:hidden fixed left-4 bottom-5 z-40 w-24 rounded-2xl border-2 border-gold-mid/70 shadow-xl bg-cream overflow-hidden active:scale-95 transition-transform"
+          className="lg:hidden fixed right-3 bottom-20 z-40 w-[72px] rounded-2xl border-2 border-gold-mid/70 shadow-xl bg-cream overflow-hidden active:scale-95 transition-transform"
         >
           <BouquetPreview {...previewProps(order, catalog, wrappings)} className="block w-full h-auto" />
         </button>
