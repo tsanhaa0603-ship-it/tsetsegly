@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import AdminLayout from '../../components/admin/AdminLayout'
 import {
   fetchAllShapes, createShape, updateShape, deleteShape,
-  clearToken, getToken, AuthError,
+  getToken, AuthError,
 } from '../../lib/api'
 import { ShapeSVG, SHAPE_DESIGNS } from '../../components/builder/BouquetShapes'
 
 const EMPTY = { id: '', design: 'round', name: '', desc: '', en: '', active: true, order: 0 }
-const inputCls = 'w-full rounded-lg border border-gold-mid/20 bg-black/40 text-cream font-cormorant text-base px-3 py-2 focus:outline-none focus:border-gold-mid placeholder-cream/25'
+const inputCls = 'adm-input'
 
 /* Нэмэх / засах маягт */
 function ShapeForm({ initial, isNew, onSave, onCancel }) {
@@ -30,61 +31,60 @@ function ShapeForm({ initial, isNew, onSave, onCancel }) {
   }
 
   return (
-    <div className="rounded-2xl border border-gold-mid/30 p-5 mb-4" style={{ background: 'linear-gradient(160deg, #2A2A2A, #1A1A1A)' }}>
-      <div className="flex gap-5 mb-4">
+    <div className="rounded-2xl border bg-white border-leaf-900/15 p-5 mb-4">
+      <div className="flex flex-col sm:flex-row gap-5 mb-4">
         {/* Урьдчилан харах */}
         <div className="flex-shrink-0 text-center">
-          <div className="w-28 h-36 rounded-xl border border-gold-mid/20 flex items-center justify-center" style={{ background: '#1F1F1F' }}>
+          <div className="w-28 h-36 mx-auto rounded-xl border bg-white border-leaf-900/15 flex items-center justify-center" style={{ background: '#F3F5EF' }}>
             <ShapeSVG design={f.design} bloom="#DDACAB" wrap="#EFE5D0" ribbon="#C9A961" style={{ width: 84, height: 105 }} />
           </div>
-          <p className="font-cormorant text-xs text-cream/35 mt-1.5">Урьдчилан харах</p>
+          <p className="text-xs text-leaf-950/60 mt-1.5">Урьдчилан харах</p>
         </div>
 
-        <div className="flex-1 grid sm:grid-cols-2 gap-3">
+        <div className="flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)] sm:grid-cols-2 gap-3">
           {isNew && (
             <div>
-              <label className="font-cormorant text-sm text-cream/50 mb-1 block">id (латинаар, давхардахгүй)</label>
+              <label className="text-sm text-leaf-950/70 mb-1 block">id (латинаар, давхардахгүй)</label>
               <input className={inputCls} value={f.id} onChange={(e) => set('id', e.target.value.trim())} placeholder="heart1" />
             </div>
           )}
           <div>
-            <label className="font-cormorant text-sm text-cream/50 mb-1 block">Нэр</label>
+            <label className="text-sm text-leaf-950/70 mb-1 block">Нэр</label>
             <input className={inputCls} value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Бөөрөнхий" />
           </div>
           <div>
-            <label className="font-cormorant text-sm text-cream/50 mb-1 block">SVG загвар</label>
+            <label className="text-sm text-leaf-950/70 mb-1 block">SVG загвар</label>
             <select className={inputCls} value={f.design} onChange={(e) => set('design', e.target.value)}>
               {SHAPE_DESIGNS.map((d) => (
-                <option key={d.key} value={d.key} style={{ background: '#1A1A1A' }}>{d.label}</option>
+                <option key={d.key} value={d.key}>{d.label}</option>
               ))}
             </select>
           </div>
           <div>
-            <label className="font-cormorant text-sm text-cream/50 mb-1 block">Англи нэр</label>
+            <label className="text-sm text-leaf-950/70 mb-1 block">Англи нэр</label>
             <input className={inputCls} value={f.en} onChange={(e) => set('en', e.target.value)} placeholder="Round bouquet" />
           </div>
           <div>
-            <label className="font-cormorant text-sm text-cream/50 mb-1 block">Дараалал</label>
+            <label className="text-sm text-leaf-950/70 mb-1 block">Дараалал</label>
             <input type="number" className={inputCls} value={f.order} onChange={(e) => set('order', e.target.value)} />
           </div>
           <div className="sm:col-span-2">
-            <label className="font-cormorant text-sm text-cream/50 mb-1 block">Товч тайлбар</label>
+            <label className="text-sm text-leaf-950/70 mb-1 block">Товч тайлбар</label>
             <input className={inputCls} value={f.desc} onChange={(e) => set('desc', e.target.value)} placeholder="Сонгодог дугариг хэлбэр" />
           </div>
         </div>
       </div>
 
       <div className="flex items-center gap-4">
-        <label className="flex items-center gap-2 cursor-pointer font-cormorant text-cream/70">
-          <input type="checkbox" checked={f.active} onChange={(e) => set('active', e.target.checked)} className="w-4 h-4 accent-amber-600" />
+        <label className="flex items-center gap-2 cursor-pointer text-leaf-950/80">
+          <input type="checkbox" checked={f.active} onChange={(e) => set('active', e.target.checked)} className="w-4 h-4 accent-leaf-900" />
           Идэвхтэй
         </label>
-        {err && <span className="font-cormorant text-sm text-red-400">⚠ {err}</span>}
+        {err && <span className="text-sm text-red-700">⚠ {err}</span>}
         <div className="flex-1" />
-        <button onClick={onCancel} className="font-cormorant text-sm tracking-wide uppercase text-cream/50 hover:text-cream px-3 py-1.5">Болих</button>
+        <button onClick={onCancel} className="text-sm text-leaf-950/70 hover:text-leaf-950 px-3 py-1.5">Болих</button>
         <button onClick={submit} disabled={saving}
-          className="font-cormorant text-sm tracking-wide uppercase text-ink rounded-lg px-5 py-1.5 hover:opacity-85"
-          style={{ background: 'linear-gradient(135deg, #C9A961, #8A6E2F)' }}>
+          className="text-sm bg-leaf-900 text-white rounded-lg px-5 py-1.5 hover:opacity-85">
           {saving ? 'Хадгалж…' : 'Хадгалах'}
         </button>
       </div>
@@ -135,36 +135,17 @@ export default function AdminShapes() {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: '#161616', color: '#F5EFE0' }}>
-      <header className="border-b border-gold-mid/15 sticky top-0 z-20 backdrop-blur-sm" style={{ background: 'rgba(22,22,22,0.9)' }}>
-        <div className="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
-          <div className="flex items-baseline gap-3">
-            <span className="font-playfair italic text-2xl" style={{
-              background: 'linear-gradient(135deg, #F4EBD3, #C9A961, #8A6E2F)',
-              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-            }}>Tsetsegly</span>
-            <span className="font-cormorant tracking-[0.3em] text-xs uppercase text-cream/40">Хэлбэр</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link to="/admin" className="font-cormorant text-sm tracking-widest uppercase text-cream/50 hover:text-cream transition-colors">← Захиалга</Link>
-            <button onClick={() => { clearToken(); navigate('/admin/login', { replace: true }) }}
-              className="font-cormorant text-sm tracking-widest uppercase text-cream/50 hover:text-cream border border-gold-mid/25 rounded-lg px-4 py-1.5 transition-colors">Гарах</button>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-5xl mx-auto px-5 py-8">
+    <AdminLayout>
         <div className="flex items-center justify-between mb-5 gap-3">
           <div>
-            <h1 className="font-playfair italic text-3xl text-cream">Баглааны хэлбэр</h1>
-            <p className="font-cormorant text-cream/45 mt-1">
+            <h1 className="adm-title">Баглааны хэлбэр</h1>
+            <p className="text-leaf-950/60 mt-1">
               {list ? `${list.length} хэлбэр` : 'Уншиж байна…'} — нэр, тайлбар, SVG загварыг засна
             </p>
           </div>
           {!adding && (
             <button onClick={() => { setAdding(true); setEditId(null) }}
-              className="font-cormorant text-sm tracking-wide uppercase text-ink rounded-lg px-5 py-2 hover:opacity-85 flex-shrink-0"
-              style={{ background: 'linear-gradient(135deg, #C9A961, #8A6E2F)' }}>
+              className="text-sm bg-leaf-900 text-white rounded-lg px-5 py-2 hover:opacity-85 flex-shrink-0">
               + Шинэ хэлбэр
             </button>
           )}
@@ -173,13 +154,13 @@ export default function AdminShapes() {
         {adding && <ShapeForm isNew initial={EMPTY} onSave={handleCreate} onCancel={() => setAdding(false)} />}
 
         {error ? (
-          <div className="text-center py-16 font-cormorant text-red-400">⚠ {error}</div>
+          <div className="text-center py-16 text-red-700">⚠ {error}</div>
         ) : !list ? (
-          <div className="text-center py-16 font-cormorant text-cream/40 animate-pulse">Уншиж байна…</div>
+          <div className="text-center py-16 text-leaf-950/60">Уншиж байна…</div>
         ) : list.length === 0 ? (
-          <div className="text-center py-16 font-cormorant text-cream/40">Хэлбэр алга байна.</div>
+          <div className="text-center py-16 text-leaf-950/60">Хэлбэр алга байна.</div>
         ) : (
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-2 gap-3">
             {list.map((s) => (
               editId === s._id ? (
                 <div key={s._id} className="sm:col-span-2">
@@ -187,35 +168,33 @@ export default function AdminShapes() {
                 </div>
               ) : (
                 <div key={s._id}
-                  className={`rounded-2xl border p-3 flex items-center gap-4 ${s.active ? 'border-gold-mid/20' : 'border-cream/10 opacity-50'}`}
-                  style={{ background: 'linear-gradient(160deg, #232323, #1A1A1A)' }}>
-                  <div className="w-16 h-20 rounded-xl flex-shrink-0 flex items-center justify-center" style={{ background: '#1F1F1F' }}>
+                  className={`rounded-2xl border bg-white p-3 flex items-center gap-4 ${s.active ? 'border-leaf-900/15' : 'border-leaf-900/10 opacity-50'}`}>
+                  <div className="w-16 h-20 rounded-xl flex-shrink-0 flex items-center justify-center" style={{ background: '#F3F5EF' }}>
                     <ShapeSVG id={s.id} design={s.design} bloom="#DDACAB" wrap="#EFE5D0" ribbon="#C9A961" style={{ width: 52, height: 65 }} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="font-playfair text-base text-cream truncate">{s.name}</p>
-                      {!s.active && <span className="font-cormorant text-[10px] text-cream/40 border border-cream/20 rounded-full px-1.5 flex-shrink-0">идэвхгүй</span>}
+                      <p className="font-semibold text-base text-leaf-950 truncate">{s.name}</p>
+                      {!s.active && <span className="text-[10px] text-leaf-950/60 border border-leaf-900/10 rounded-full px-1.5 flex-shrink-0">идэвхгүй</span>}
                     </div>
-                    <p className="font-cormorant text-xs text-cream/45 truncate">{s.desc}</p>
-                    <p className="font-cormorant text-xs text-gold-mid/70 mt-0.5">{s.en}</p>
+                    <p className="text-xs text-leaf-950/60 truncate">{s.desc}</p>
+                    <p className="text-xs text-gold-dark mt-0.5">{s.en}</p>
                   </div>
                   <div className="flex flex-col gap-1.5 flex-shrink-0">
                     <button onClick={() => { setEditId(s._id); setAdding(false) }}
-                      className="font-cormorant text-xs tracking-wide uppercase text-gold-mid border border-gold-mid/30 rounded-lg px-2.5 py-1 hover:bg-gold-mid/10">Засах</button>
+                      className="text-xs text-gold-dark border border-leaf-900/15 rounded-lg px-2.5 py-1 hover:bg-leaf-100">Засах</button>
                     <button onClick={() => toggleActive(s)}
-                      className="font-cormorant text-xs tracking-wide uppercase text-cream/55 border border-gold-mid/20 rounded-lg px-2.5 py-1 hover:bg-gold-mid/10">
+                      className="text-xs text-leaf-950/70 border border-leaf-900/15 rounded-lg px-2.5 py-1 hover:bg-leaf-100">
                       {s.active ? 'Нуух' : 'Гаргах'}
                     </button>
                     <button onClick={() => handleDelete(s)}
-                      className="font-cormorant text-xs tracking-wide uppercase text-red-400/70 border border-red-500/25 rounded-lg px-2.5 py-1 hover:bg-red-500/10">Устгах</button>
+                      className="text-xs text-red-700 border border-red-700/25 rounded-lg px-2.5 py-1 hover:bg-red-50">Устгах</button>
                   </div>
                 </div>
               )
             ))}
           </div>
         )}
-      </main>
-    </div>
+    </AdminLayout>
   )
 }

@@ -14,6 +14,9 @@ export default {
           dark: '#8A6E2F',
         },
         ink: '#1A1A1A',
+        // Админ хэсэг
+        leaf: { 50: '#F3F5EF', 100: '#E3EADF', 600: '#4B6B57', 900: '#22352A', 950: '#18241D' },
+        petal: '#B4466A',
       },
       fontFamily: {
         playfair: ['"Playfair Display"', 'serif'],
