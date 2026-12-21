@@ -32,6 +32,7 @@ export function buildOrderPayload(order, catalog = DEFAULT_CATALOG) {
     })
 
   return {
+    readyBouquet: order.ready ? { id: order.ready.id, price: order.ready.price } : undefined,
     flowers,
     bouquetShape: order.shape || '',
     wrapType: order.wrapType || '',

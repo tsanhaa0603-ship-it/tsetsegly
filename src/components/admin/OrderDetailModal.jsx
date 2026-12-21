@@ -82,6 +82,15 @@ export default function OrderDetailModal({ order, onClose, onStatusChange }) {
         </div>
 
         <div className="px-6 py-5">
+          {order.readyBouquet?.name && (
+            <div className="mb-5">
+              <Row label="Бэлэн баглаа">
+                {order.readyBouquet.name} · {formatTugrik(order.readyBouquet.price)}
+                <span className="block text-sm text-cream/50">{order.readyBouquet.contents}</span>
+              </Row>
+            </div>
+          )}
+
           {/* Flowers */}
           <p className="font-cormorant tracking-widest text-xs uppercase text-gold-mid/50 mb-2">Цэцгүүд</p>
           <div className="flex flex-wrap gap-2 mb-5">

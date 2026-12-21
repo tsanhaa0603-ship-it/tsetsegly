@@ -29,6 +29,7 @@ function orderLines(order) {
     .join(', ')
   return [
     `👤 ${esc(order.customerName)} — ${esc(order.customerPhone)}`,
+    order.readyBouquet?.name && `🎀 Бэлэн баглаа: ${esc(order.readyBouquet.name)} — ${esc(order.readyBouquet.contents)}`,
     flowers && `💐 ${flowers}`,
     order.bouquetShape && `Хэлбэр: ${esc(order.bouquetShape)}`,
     order.wrapping && `Боодол: ${esc(order.wrapping)}`,

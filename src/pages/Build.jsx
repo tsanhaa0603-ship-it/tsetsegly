@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import StepIndicator from '../components/builder/StepIndicator'
 import Step1Flowers from '../components/builder/Step1Flowers'
 import Step2Wrapping from '../components/builder/Step2Wrapping'
@@ -18,8 +18,11 @@ const TOTAL_STEPS = 5
 
 export default function Build() {
   const location = useLocation()
+  const navigate = useNavigate()
   // Бэлэн баглаанаас ирсэн тохиргоо (байвал)
   const preset = location.state?.preset
+  // Бэлэн баглаа тогтсон үнэтэй: үнийг дахин бодохгүй, цэцэг/боолтын алхам руу буцахгүй
+  const ready = location.state?.ready || null
   const [step, setStep] = useState(location.state?.startStep || 1)
   const [catalog, setCatalog] = useState(DEFAULT_CATALOG)
   const [wrappings, setWrappings] = useState(DEFAULT_WRAPPINGS)
@@ -36,6 +39,7 @@ export default function Build() {
   const [order, setOrder] = useState(() => ({
     flowers: preset?.flowers || {},  // { 'flowerKey:colorKey': qty }
     shape: preset?.shape || null,    // bouquet shape id (бэлэн баглаанаас)
+    ready,                           // { id, slug, name, contents, price, image } | null
     wrapType: preset?.wrapType || null, // боолтын төрөл: 'simple' | 'fancy'
     wrapping: preset?.wrapping || null, // wrapping id
     ribbon: preset?.ribbon || null,  // ribbon id
@@ -68,14 +72,17 @@ export default function Build() {
 
   // Хүргэлт үнэгүй болох босгыг шалгахад цэцэг + боолтын дүн хэрэгтэй
   // (хямдралын үед хямдарсан дүнгээр)
-  const subtotal = salePrice(
+  const subtotal = salePrice(ready ? ready.price :
     calcTotal(order.flowers, catalog) +
     (wrappings.find((w) => w.id === order.wrapping)?.price || 0) +
     wrapTypePrice(order.wrapType)
   )
 
   const next = () => setStep((s) => Math.min(s + 1, TOTAL_STEPS))
-  const prev = () => setStep((s) => Math.max(s - 1, 1))
+  const prev = () => {
+    if (ready && step <= 3) navigate(-1)
+    else setStep((s) => Math.max(s - 1, 1))
+  }
 
   return (
     <div className="min-h-screen bg-cream pt-24 pb-20 px-4">

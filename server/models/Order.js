@@ -34,6 +34,13 @@ const OrderSchema = new mongoose.Schema(
   {
     // ── Баглааны бүрэлдэхүүн ──
     flowers: { type: [FlowerSchema], default: [] },
+    // Бэлэн баглаа бол захиалах үеийн нэр, үнийг хадгална (каталог дараа өөрчлөгдөж болно)
+    readyBouquet: {
+      id: { type: String, default: '' },
+      name: { type: String, default: '' },
+      contents: { type: String, default: '' },
+      price: { type: Number, default: 0 },
+    },
     bouquetShape: { type: String, default: '' },
     wrapType: { type: String, default: '' }, // 'simple' | 'fancy'
     wrapping: { type: String, default: '' },

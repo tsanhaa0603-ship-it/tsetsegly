@@ -68,7 +68,7 @@ function BouquetForm({ initial, onSave, onCancel }) {
         </button>
       </div>
       <p className="font-cormorant text-xs text-cream/30 mt-3">
-        💡 Цэцэг/боолт/туузаа тохиргоо (preset) нь жишээ баглаанд урьдчилан суулгасан. Шинэ баглаанд preset хоосон бол configurator-т зөвхөн алхам 3 руу шилжинэ.
+        💡 Цэцэг/боолт/туузаа тохиргоо (preset) нь жишээ баглаанд урьдчилан суулгасан. Баглаа энд оруулсан үнээрээ зарагдана, preset хоосон байж болно.
       </p>
     </div>
   )
