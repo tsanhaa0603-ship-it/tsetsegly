@@ -11,7 +11,7 @@ export default function PromoBanner({ className = '' }) {
       <p className="font-playfair italic text-xl md:text-2xl leading-tight">
         {PROMO.label} — бүх захиалга <span className="font-semibold not-italic">−{PROMO.percent}%</span>
       </p>
-      <p className="font-cormorant text-sm md:text-base tracking-wide opacity-90 mt-0.5">
+      <p className="font-cormorant text-sm md:text-base opacity-90 mt-0.5">
         {promoRangeLabel()}
         {PROMO.freeDelivery && <> · Улаанбаатарт <b>хүргэлт үнэгүй</b></>}
       </p>

@@ -47,7 +47,7 @@ export default function Step2Wrapping({
           <div>
             <div className="mb-4">
               <h2 className="font-playfair italic text-2xl text-ink">Боолтын төрөл</h2>
-              <p className="font-cormorant text-ink/50 mt-0.5">Баглаагаа хэрхэн боолгохыг сонгоно уу</p>
+              <p className="font-cormorant text-ink/65 mt-0.5">Баглаагаа хэрхэн боолгохыг сонгоно уу</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3 max-w-md">
@@ -71,7 +71,7 @@ export default function Step2Wrapping({
                       </div>
                     )}
                     <p className={`font-playfair text-base leading-tight ${active ? 'text-ink' : 'text-ink/70'}`}>{t.name}</p>
-                    <p className="font-cormorant text-xs text-ink/45 mt-0.5">{t.desc}</p>
+                    <p className="font-cormorant text-xs text-ink/65 mt-0.5">{t.desc}</p>
                     <p className="font-cormorant text-sm mt-1.5" style={{ color: '#8A6E2F' }}>
                       <Price value={t.price} prefix="+" className="font-cormorant text-sm" style={{ color: '#8A6E2F' }} />
                     </p>
@@ -86,27 +86,27 @@ export default function Step2Wrapping({
             <div className="flex items-end justify-between mb-4 gap-3">
               <div>
                 <h2 className="font-playfair italic text-2xl text-ink">Боолтын цаас</h2>
-                <p className="font-cormorant text-ink/50 mt-0.5">{catalog.length} төрлөөс сонгоно уу</p>
+                <p className="font-cormorant text-ink/65 mt-0.5">{catalog.length} төрлөөс сонгоно уу</p>
               </div>
             </div>
 
             {/* Ангиллын шүүлт */}
-            <div className="flex flex-wrap gap-2 mb-4">
+            <div className="-mx-4 px-4 py-2 flex gap-2 overflow-x-auto [scrollbar-width:none] sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible mb-3">
               {[{ key: 'all', label: 'Бүгд' }, ...cats].map((c) => {
                 const active = cat === c.key
                 return (
                   <button
                     key={c.key}
                     onClick={() => setCat(c.key)}
-                    className={`flex items-center gap-1.5 rounded-full font-cormorant text-sm px-3.5 py-2 transition-all duration-200 ${
+                    className={`shrink-0 whitespace-nowrap min-h-11 flex items-center gap-1.5 rounded-full font-cormorant text-base px-4 py-2 transition-all duration-200 ${
                       active
                         ? 'text-ink font-medium shadow-md scale-105'
-                        : 'text-ink/60 bg-white/60 border border-gold-light/70 hover:border-gold-mid/60 hover:text-ink'
+                        : 'text-ink/75 bg-white/60 border border-gold-light/70 hover:border-gold-mid/60 hover:text-ink'
                     }`}
                     style={active ? { background: 'linear-gradient(135deg, #F4EBD3, #C9A961)' } : undefined}
                   >
                     {c.label}
-                    <span className={`text-xs ${active ? 'text-ink/50' : 'text-ink/30'}`}>{countOf(c.key)}</span>
+                    <span className={`text-xs ${active ? 'text-ink/65' : 'text-ink/65'}`}>{countOf(c.key)}</span>
                   </button>
                 )
               })}
@@ -156,7 +156,7 @@ export default function Step2Wrapping({
           </div>
       </div>
 
-      <WizardNav onNext={onNext} onPrev={onPrev} nextDisabled={!canProceed} nextLabel="Туузаа сонгох →" />
+      <WizardNav onNext={onNext} onPrev={onPrev} nextDisabled={!canProceed} nextLabel="Туузаа сонгох" />
     </div>
   )
 }

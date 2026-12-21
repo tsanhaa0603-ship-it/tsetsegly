@@ -27,14 +27,14 @@ export function PreviewCard({ order, catalog, wrappings, className = '' }) {
   return (
     <div className={`rounded-2xl border border-gold-light/70 overflow-hidden ${className}`}
       style={{ background: 'linear-gradient(160deg, #FEFCF7, #F6EFE2)' }}>
-      <p className="font-cormorant tracking-widest text-xs uppercase text-ink/50 text-center pt-4">Таны баглаа</p>
+      <p className="font-cormorant text-xs text-ink/65 text-center pt-4">Таны баглаа</p>
       <BouquetPreview {...p} className={`block w-full h-auto ${count ? '' : 'opacity-45'}`} />
       <div className="px-4 pb-4 text-center">
         <p className="font-cormorant text-base text-ink/75 leading-snug">
           {count ? parts.join(' · ') : 'Цэцгээ нэмэхэд баглаа тань энд бүтнэ'}
         </p>
         {count > 0 && (
-          <p className="font-cormorant text-sm text-ink/50 mt-1 leading-snug">
+          <p className="font-cormorant text-sm text-ink/65 mt-1 leading-snug">
             Жишээ зураг. Бодит баглаа бага зэрэг өөр харагдаж болно.
           </p>
         )}

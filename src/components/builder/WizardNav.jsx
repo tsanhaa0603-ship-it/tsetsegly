@@ -1,35 +1,11 @@
-export default function WizardNav({ onNext, onPrev, nextDisabled, nextLabel = 'Үргэлжлүүлэх →' }) {
+/* Утсан дээр доод ирмэгт наалдана: урт жагсаалтын төгсгөл хүртэл гүйлгэхгүй.
+   Баруун талын зай нь чат товчинд зориулагдсан. */
+export default function WizardNav({ onNext, onPrev, nextDisabled, nextLabel = 'Үргэлжлүүлэх' }) {
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-8">
-      {onPrev ? (
-        <button
-          onClick={onPrev}
-          className="font-cormorant text-sm tracking-widest uppercase text-ink/40 hover:text-ink/70 transition-colors"
-        >
-          ← Буцах
-        </button>
-      ) : (
-        <span />
-      )}
-
-      <button
-        onClick={onNext}
-        disabled={nextDisabled}
-        className={`group relative px-10 py-3 font-cormorant text-sm tracking-widest uppercase overflow-hidden w-full sm:w-auto transition-opacity duration-200 ${
-          nextDisabled ? 'opacity-40 cursor-not-allowed' : ''
-        }`}
-      >
-        {!nextDisabled && (
-          <span
-            className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-            style={{ background: 'linear-gradient(135deg, #8A6E2F, #C9A961, #F4EBD3)' }}
-          />
-        )}
-        <span
-          className="absolute inset-0"
-          style={{ background: 'linear-gradient(135deg, #F4EBD3, #C9A961, #8A6E2F)' }}
-        />
-        <span className="relative text-ink font-medium">{nextLabel}</span>
+    <div className="sticky bottom-0 z-30 -mx-4 mt-8 pl-4 pr-[88px] py-3 flex items-center gap-2 bg-cream/95 border-t border-gold-light sm:static sm:mx-0 sm:p-0 sm:justify-between sm:bg-transparent sm:border-0">
+      {onPrev ? <button type="button" onClick={onPrev} className="btn-quiet shrink-0">Буцах</button> : <span className="hidden sm:block" />}
+      <button type="button" onClick={onNext} disabled={nextDisabled} className="btn btn-gold w-full sm:w-auto">
+        {nextLabel}
       </button>
     </div>
   )

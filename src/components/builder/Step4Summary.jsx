@@ -204,7 +204,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
             <div className="mb-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full"
               style={{ background: 'linear-gradient(135deg, #F4EBD3, #FEF8EC)', border: '1px solid #C9A961' }}>
               <span className="text-base">✓</span>
-              <span className="font-cormorant text-sm tracking-wide text-gold-dark font-medium">
+              <span className="font-cormorant text-sm text-gold-dark font-medium">
                 Төлбөр төлөгдсөн — {fmt(grandTotal)}
               </span>
             </div>
@@ -215,7 +215,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
             </p>
           )}
 
-          <p className="font-cormorant text-lg text-ink/60 max-w-sm mx-auto leading-relaxed">
+          <p className="font-cormorant text-lg text-ink/75 max-w-sm mx-auto leading-relaxed">
             <span className="text-gold-dark font-medium">{order.name}</span>, таны захиалгыг хүлээн авлаа.<br />
             Удахгүй <span className="text-gold-dark font-medium">{order.phone}</span> дугаарт холбогдоно.
           </p>
@@ -223,14 +223,14 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
           {zoneItem && (
             <div className="mt-5 inline-block text-left rounded-xl border border-gold-light/80 px-5 py-3.5"
               style={{ background: 'linear-gradient(160deg, #FEFCF7, #FAF7F2)' }}>
-              <p className="font-cormorant tracking-widest text-xs uppercase text-gold-dark/70 mb-1.5 flex items-center gap-1.5">
+              <p className="font-cormorant text-xs text-gold-dark mb-1.5 flex items-center gap-1.5">
                 <span>🚚</span> Хүргэлт
               </p>
               <p className="font-cormorant text-base text-ink">{formatDate(dv.date)}</p>
-              <p className="font-cormorant text-sm text-ink/60">
+              <p className="font-cormorant text-sm text-ink/75">
                 {slotItem?.label} · {zoneItem.name} дүүрэг
               </p>
-              <p className="font-cormorant text-sm text-ink/50 mt-1">
+              <p className="font-cormorant text-sm text-ink/65 mt-1">
                 {dv.recipientName} · {dv.recipientPhone}
               </p>
             </div>
@@ -246,20 +246,20 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
           <div className="mt-8 rounded-2xl border border-gold-light/80 overflow-hidden text-left max-w-md mx-auto"
             style={{ background: 'linear-gradient(160deg, #FEFCF7, #FAF7F2)' }}>
             <div className="px-5 pt-5 pb-3">
-              <p className="font-cormorant tracking-widest text-xs uppercase text-gold-dark/70 mb-1 flex items-center gap-2">
+              <p className="font-cormorant text-xs text-gold-dark mb-1 flex items-center gap-2">
                 <span>🔗</span> Таны NFC хуудасны линк
               </p>
-              <p className="font-cormorant text-sm text-ink/50">
+              <p className="font-cormorant text-sm text-ink/65">
                 Энэ хаягийг хүлээн авагч утсаараа нээхэд таны бэлэг харагдана
               </p>
             </div>
 
             <div className="px-5 pb-4">
               <div className="flex items-center gap-2 rounded-xl border border-gold-light/80 bg-white/70 px-3 py-2.5">
-                <span className="font-mono text-xs text-ink/60 truncate flex-1">{url}</span>
+                <span className="font-mono text-xs text-ink/75 truncate flex-1">{url}</span>
                 <button
                   onClick={copyLink}
-                  className="flex-shrink-0 px-3 py-1.5 rounded-lg font-cormorant text-xs tracking-wide uppercase text-cream transition-opacity hover:opacity-85"
+                  className="flex-shrink-0 px-3 py-1.5 rounded-lg font-cormorant text-xs text-cream transition-opacity hover:opacity-85"
                   style={{ background: 'linear-gradient(135deg, #C9A961, #8A6E2F)' }}
                 >
                   {copied ? '✓ Хууллаа' : 'Хуулах'}
@@ -271,7 +271,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
                   href={url}
                   target="_blank"
                   rel="noreferrer"
-                  className="block text-center px-4 py-2.5 rounded-xl font-cormorant text-sm tracking-wide uppercase text-ink border border-gold-mid/50 hover:bg-gold-light/30 transition-colors"
+                  className="block text-center px-4 py-2.5 rounded-xl font-cormorant text-sm text-ink border border-gold-mid/50 hover:bg-gold-light/30 transition-colors"
                 >
                   👁 Хуудсыг үзэх
                 </a>
@@ -279,7 +279,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
             </div>
           </div>
 
-          <p className="font-cormorant text-sm text-ink/40 mt-8 tracking-widest uppercase">
+          <p className="font-cormorant text-sm text-ink/65 mt-8">
             Tsetsegly — Made-to-order flowers
           </p>
         </div>
@@ -292,7 +292,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
     <div>
       <div className="mb-6">
         <h2 className="font-playfair italic text-2xl text-ink">Захиалгын хураангуй</h2>
-        <p className="font-cormorant text-ink/50 mt-0.5">Дэлгэрэнгүйг шалгаад захиалга өгнө үү</p>
+        <p className="font-cormorant text-ink/65 mt-0.5">Дэлгэрэнгүйг шалгаад захиалга өгнө үү</p>
       </div>
 
       {!ready && (
@@ -309,9 +309,9 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
             <div className="flex items-center gap-3 min-w-0">
               {ready.image && <img src={ready.image} alt="" className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />}
               <div>
-                <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-0.5">Бэлэн баглаа</p>
+                <p className="font-cormorant text-xs text-ink/65 mb-0.5">Бэлэн баглаа</p>
                 <p className="font-cormorant text-base text-ink">{ready.name}</p>
-                <p className="font-cormorant text-sm text-ink/50">{ready.contents}</p>
+                <p className="font-cormorant text-sm text-ink/65">{ready.contents}</p>
               </div>
             </div>
             <span className="font-cormorant text-base text-gold-dark">{fmt(ready.price)}</span>
@@ -320,7 +320,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
 
         {/* Flowers */}
         {!ready && <div className="px-5 py-4 border-b border-gold-light/60">
-          <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-3">Цэцгүүд</p>
+          <p className="font-cormorant text-xs text-ink/65 mb-3">Цэцгүүд</p>
           <div className="flex flex-col gap-2">
             {selectedFlowers.map((f) => (
               <div key={f.vKey} className="flex items-center justify-between">
@@ -331,7 +331,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
                     <span>{f.emoji}</span>
                   )}
                   {f.name}
-                  <span className="text-ink/40">× {f.qty}</span>
+                  <span className="text-ink/65">× {f.qty}</span>
                 </span>
                 <span className="font-cormorant text-base text-gold-dark">
                   {fmt(f.price * f.qty)}
@@ -357,11 +357,11 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
                   style={{ width: 32, height: 40 }}
                 />
                 <div>
-                  <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-0.5">Хэлбэр</p>
+                  <p className="font-cormorant text-xs text-ink/65 mb-0.5">Хэлбэр</p>
                   <p className="font-cormorant text-base text-ink">{shapeItem?.name}</p>
                 </div>
               </div>
-              <span className="font-cormorant text-sm text-ink/30">Үнэгүй</span>
+              <span className="font-cormorant text-sm text-ink/65">Үнэгүй</span>
             </div>
           )
         })()}
@@ -370,7 +370,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
         {!ready && wrapTypeItem && (
           <div className="px-5 py-4 border-b border-gold-light/60 flex items-center justify-between">
             <div>
-              <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-0.5">Боолтын төрөл</p>
+              <p className="font-cormorant text-xs text-ink/65 mb-0.5">Боолтын төрөл</p>
               <p className="font-cormorant text-base text-ink">{wrapTypeItem.name}</p>
             </div>
             <span className="font-cormorant text-base text-gold-dark">{fmt(wrapTypeCost)}</span>
@@ -380,7 +380,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
         {/* Wrapping */}
         {!ready && <div className="px-5 py-4 border-b border-gold-light/60 flex items-center justify-between">
           <div>
-            <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-0.5">Боолтын цаас</p>
+            <p className="font-cormorant text-xs text-ink/65 mb-0.5">Боолтын цаас</p>
             <p className="font-cormorant text-base text-ink">{wrappingItem?.name}</p>
           </div>
           <span className="font-cormorant text-base text-gold-dark">{fmt(wrappingCost)}</span>
@@ -391,17 +391,17 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
           <div className="flex items-center gap-3">
             <div className="w-5 h-5 rounded-full border-2 border-white shadow-sm" style={{ backgroundColor: ribbonItem?.color }} />
             <div>
-              <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-0.5">Туузаа</p>
+              <p className="font-cormorant text-xs text-ink/65 mb-0.5">Туузаа</p>
               <p className="font-cormorant text-base text-ink">{ribbonItem?.name} туузаа</p>
             </div>
           </div>
-          <span className="font-cormorant text-sm text-ink/30">Үнэгүй</span>
+          <span className="font-cormorant text-sm text-ink/65">Үнэгүй</span>
         </div>
 
         {/* NFC chip content */}
         {gift.nfcText && (
           <div className="px-5 py-4 border-b border-gold-light/60">
-            <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-1 flex items-center gap-1.5">
+            <p className="font-cormorant text-xs text-ink/65 mb-1 flex items-center gap-1.5">
               <span>📲</span> NFC chip бичлэг
             </p>
             <p className="font-cormorant text-base text-ink/70 italic">"{gift.nfcText}"</p>
@@ -411,7 +411,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
         {/* Digital gift summary */}
         {hasGiftContent && (
           <div className="px-5 py-4 border-b border-gold-light/60">
-            <p className="font-cormorant tracking-widest text-xs uppercase text-gold-dark/60 mb-2 flex items-center gap-1.5">
+            <p className="font-cormorant text-xs text-gold-dark mb-2 flex items-center gap-1.5">
               <span>🎁</span> Дижитал бэлэг
             </p>
             <div className="flex flex-wrap gap-2">
@@ -444,27 +444,27 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
           <div className="px-5 py-4 border-b border-gold-light/60">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-1 flex items-center gap-1.5">
+                <p className="font-cormorant text-xs text-ink/65 mb-1 flex items-center gap-1.5">
                   <span>🚚</span> Хүргэлт
                 </p>
                 <p className="font-cormorant text-base text-ink">
                   {zoneItem.name} дүүрэг
                 </p>
                 {dv.address && (
-                  <p className="font-cormorant text-sm text-ink/60 mt-0.5 whitespace-pre-line break-words">
+                  <p className="font-cormorant text-sm text-ink/75 mt-0.5 whitespace-pre-line break-words">
                     {dv.address}
                   </p>
                 )}
                 {dv.note && (
-                  <p className="font-cormorant text-sm text-ink/40 mt-0.5">{dv.note}</p>
+                  <p className="font-cormorant text-sm text-ink/65 mt-0.5">{dv.note}</p>
                 )}
-                <p className="font-cormorant text-sm text-ink/60 mt-1.5">
+                <p className="font-cormorant text-sm text-ink/75 mt-1.5">
                   {formatDate(dv.date)}
-                  {slotItem && <span className="text-ink/40"> · {slotItem.label}</span>}
+                  {slotItem && <span className="text-ink/65"> · {slotItem.label}</span>}
                 </p>
-                <p className="font-cormorant text-sm text-ink/60 mt-0.5">
+                <p className="font-cormorant text-sm text-ink/75 mt-0.5">
                   Хүлээн авагч: {dv.recipientName}
-                  <span className="text-ink/40"> · {dv.recipientPhone}</span>
+                  <span className="text-ink/65"> · {dv.recipientPhone}</span>
                 </p>
                 {dv.surprise && (
                   <span className="inline-block mt-2 text-xs font-cormorant px-2.5 py-1 rounded-full bg-gold-light/40 text-ink/70">
@@ -473,7 +473,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
                 )}
               </div>
               <span className="font-cormorant text-base text-gold-dark whitespace-nowrap">
-                {waived > 0 && <span className="line-through text-ink/35 text-sm mr-1.5">{fmt(waived)}</span>}
+                {waived > 0 && <span className="line-through text-ink/65 text-sm mr-1.5">{fmt(waived)}</span>}
                 {feeNegotiable ? 'Тохиролцоно' : freeDelivery ? 'Үнэгүй' : fmt(deliveryFee)}
               </span>
             </div>
@@ -484,7 +484,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
         <div className="px-5 py-4"
           style={{ background: 'linear-gradient(135deg, #F4EBD3 0%, #FEF8EC 100%)' }}
         >
-          <div className="flex items-center justify-between text-ink/60">
+          <div className="flex items-center justify-between text-ink/75">
             <span className="font-cormorant text-base">Баглаа</span>
             <span className="font-cormorant text-base">{fmt(subtotal)}</span>
           </div>
@@ -500,10 +500,10 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
               <span className="font-cormorant text-base">−{fmt(couponDiscount)}</span>
             </div>
           )}
-          <div className="flex items-center justify-between text-ink/60 mt-1">
+          <div className="flex items-center justify-between text-ink/75 mt-1">
             <span className="font-cormorant text-base">Хүргэлт</span>
             <span className="font-cormorant text-base">
-              {waived > 0 && <span className="line-through text-ink/35 text-sm mr-1.5">{fmt(waived)}</span>}
+              {waived > 0 && <span className="line-through text-ink/65 text-sm mr-1.5">{fmt(waived)}</span>}
               {feeNegotiable ? 'Тохиролцоно' : freeDelivery ? 'Үнэгүй' : fmt(deliveryFee)}
             </span>
           </div>
@@ -511,7 +511,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
             <span className="font-playfair text-lg text-ink">Нийт дүн</span>
             <span className="inline-flex items-baseline gap-2">
               {savings > 0 && (
-                <span className="font-cormorant text-base line-through text-ink/35">{fmt(grandTotal + savings)}</span>
+                <span className="font-cormorant text-base line-through text-ink/65">{fmt(grandTotal + savings)}</span>
               )}
               <span className="font-playfair text-2xl text-ink">{fmt(grandTotal)}</span>
             </span>
@@ -531,7 +531,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
             </div>
           )}
           {feeNegotiable && (
-            <p className="font-cormorant text-xs text-ink/45 mt-2">
+            <p className="font-cormorant text-xs text-ink/65 mt-2">
               Бүсээс гадуурх хүргэлтийн төлбөр нийт дүнд ороогүй — утсаар тохирно.
             </p>
           )}
@@ -540,8 +540,8 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
 
       {/* Баяр — бүртгэлтэй бол календарьт хадгалж, жил бүр сануулна */}
       <div className="rounded-2xl border border-gold-light/80 px-5 py-5 mb-6 bg-white/40">
-        <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-1">🎁 Ямар баярт зориулсан бэ?</p>
-        <p className="font-cormorant text-sm text-ink/40 mb-3">Заавал биш — сонговол дараа жил нь танд сануулна</p>
+        <p className="font-cormorant text-xs text-ink/65 mb-1">🎁 Ямар баярт зориулсан бэ?</p>
+        <p className="font-cormorant text-sm text-ink/65 mb-3">Заавал биш — сонговол дараа жил нь танд сануулна</p>
         <div className="flex flex-wrap gap-2">
           {OCCASION_TYPES.map((t) => {
             const on = order.occasion?.type === t.id
@@ -550,7 +550,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
                 key={t.id}
                 type="button"
                 onClick={() => onChange({ occasion: { remember: !!me, ...order.occasion, type: on ? '' : t.id } })}
-                className={`px-3 py-1.5 rounded-full border font-cormorant text-sm transition-colors ${on ? 'border-gold-mid bg-gold-light/50 text-ink' : 'border-gold-light/80 text-ink/60 hover:border-gold-mid'}`}
+                className={`px-3 py-1.5 rounded-full border font-cormorant text-sm transition-colors ${on ? 'border-gold-mid bg-gold-light/50 text-ink' : 'border-gold-light/80 text-ink/75 hover:border-gold-mid'}`}
               >
                 {t.emoji} {t.label}
               </button>
@@ -560,14 +560,14 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
         {order.occasion?.type && (
           <div className="mt-4 flex flex-col gap-3">
             <div>
-              <label className="font-cormorant text-sm text-ink/60 mb-1 block">Хэнд (заавал биш)</label>
+              <label className="font-cormorant text-sm text-ink/75 mb-1 block">Хэнд (заавал биш)</label>
               <input
                 type="text"
                 value={order.occasion.relation || ''}
                 onChange={(e) => onChange({ occasion: { ...order.occasion, relation: e.target.value } })}
                 placeholder="Жишээ нь: Ээж, Эхнэр, Найз Сараа"
                 maxLength={60}
-                className="w-full rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 bg-white/60 focus:outline-none border-gold-light/80 focus:border-gold-mid"
+                className="w-full rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/50 bg-white/60 focus:outline-none border-gold-light/80 focus:border-gold-mid"
               />
             </div>
             {me ? (
@@ -580,11 +580,11 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
                 />
                 <span className="font-cormorant text-base text-ink/70">
                   Миний календарьт хадгалж, дараа жил нь 7 хоногийн өмнө сануулах
-                  <span className="block text-sm text-ink/40">Хүргэлтийн огноо ({formatDate(dv.date)})-гоор хадгална</span>
+                  <span className="block text-sm text-ink/65">Хүргэлтийн огноо ({formatDate(dv.date)})-гоор хадгална</span>
                 </span>
               </label>
             ) : (
-              <p className="font-cormorant text-sm text-ink/55">
+              <p className="font-cormorant text-sm text-ink/75">
                 💡 <Link to="/account" target="_blank" className="text-gold-dark underline">Бүртгүүлбэл</Link> энэ өдрийг жил бүр 7 хоногийн өмнө сануулж, урьдчилсан захиалгад 20% хямдрал санал болгоно.
               </p>
             )}
@@ -594,7 +594,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
 
       {/* Хямдралын код (баярын сануулгаар ирсэн) */}
       <div className="rounded-2xl border border-gold-light/80 px-5 py-4 mb-6 bg-white/40">
-        <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-2">Хямдралын код</p>
+        <p className="font-cormorant text-xs text-ink/65 mb-2">Хямдралын код</p>
         <div className="flex gap-2">
           <input
             type="text"
@@ -602,12 +602,12 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
             onChange={(e) => { setCouponInput(e.target.value.toUpperCase()); setCoupon(null); setCouponMsg('') }}
             placeholder="TS-XXXXXX"
             maxLength={12}
-            className="flex-1 min-w-0 rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 bg-white/60 focus:outline-none border-gold-light/80 focus:border-gold-mid uppercase"
+            className="flex-1 min-w-0 rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/50 bg-white/60 focus:outline-none border-gold-light/80 focus:border-gold-mid"
           />
           <button
             type="button"
             onClick={() => applyCoupon()}
-            className="px-4 rounded-xl border border-gold-mid font-cormorant text-sm tracking-widest uppercase text-gold-dark hover:bg-gold-light/40"
+            className="px-4 rounded-xl border border-gold-mid font-cormorant text-sm text-gold-dark hover:bg-gold-light/40"
           >
             Хэрэглэх
           </button>
@@ -616,34 +616,34 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
           <p className="font-cormorant text-sm text-green-700 mt-2">✓ {coupon.percent}% хямдрал хэрэглэгдлээ</p>
         )}
         {coupon && promoOn && (
-          <p className="font-cormorant text-sm text-ink/55 mt-2">
+          <p className="font-cormorant text-sm text-ink/75 mt-2">
             Одоо {PROMO.label} идэвхтэй байгаа тул код давхар хэрэглэгдэхгүй — кодоо дараагийн захиалгадаа хэрэглэж болно.
           </p>
         )}
-        {couponMsg && <p className="font-cormorant text-sm text-red-400 mt-2">{couponMsg}</p>}
+        {couponMsg && <p className="font-cormorant text-sm text-red-700 mt-2">{couponMsg}</p>}
       </div>
 
       {/* Contact form */}
       <div className="rounded-2xl border border-gold-light/80 px-5 py-5 mb-6 bg-white/40">
-        <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-1">Захиалагч</p>
-        <p className="font-cormorant text-sm text-ink/40 mb-4">
+        <p className="font-cormorant text-xs text-ink/65 mb-1">Захиалагч</p>
+        <p className="font-cormorant text-sm text-ink/65 mb-4">
           Захиалга баталгаажуулах, хүргэлтийн явцыг мэдэгдэхэд энэ дугаарт холбогдоно
         </p>
         <div className="flex flex-col gap-4">
           <div>
-            <label className="font-cormorant text-sm text-ink/60 mb-1 block">Таны нэр</label>
+            <label className="font-cormorant text-sm text-ink/75 mb-1 block">Таны нэр</label>
             <input
               type="text"
               value={order.name}
               onChange={(e) => { onChange({ name: e.target.value }); setErrors((err) => ({ ...err, name: '' })) }}
               placeholder="Нэрийг бичнэ үү"
-              className={`w-full rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 bg-white/60 focus:outline-none transition-colors ${errors.name ? 'border-red-300' : 'border-gold-light/80 focus:border-gold-mid'}`}
+              className={`w-full rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/50 bg-white/60 focus:outline-none transition-colors ${errors.name ? 'border-red-300' : 'border-gold-light/80 focus:border-gold-mid'}`}
             />
-            {errors.name && <p className="font-cormorant text-xs text-red-400 mt-1">{errors.name}</p>}
+            {errors.name && <p className="font-cormorant text-xs text-red-700 mt-1">{errors.name}</p>}
           </div>
 
           <div>
-            <label className="font-cormorant text-sm text-ink/60 mb-1 block">Утасны дугаар</label>
+            <label className="font-cormorant text-sm text-ink/75 mb-1 block">Утасны дугаар</label>
             <input
               type="tel"
               value={order.phone}
@@ -651,9 +651,9 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
               placeholder="8844 4310 эсвэл +82 10 1234 5678"
               autoComplete="tel"
               maxLength={24}
-              className={`w-full rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 bg-white/60 focus:outline-none transition-colors ${errors.phone ? 'border-red-300' : 'border-gold-light/80 focus:border-gold-mid'}`}
+              className={`w-full rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/50 bg-white/60 focus:outline-none transition-colors ${errors.phone ? 'border-red-300' : 'border-gold-light/80 focus:border-gold-mid'}`}
             />
-            {errors.phone && <p className="font-cormorant text-xs text-red-400 mt-1">{errors.phone}</p>}
+            {errors.phone && <p className="font-cormorant text-xs text-red-700 mt-1">{errors.phone}</p>}
           </div>
         </div>
       </div>
@@ -668,26 +668,18 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
       )}
 
       {/* Buttons */}
-      <div className="flex flex-col sm:flex-row gap-3 justify-between items-center">
+      <div className="flex flex-col-reverse sm:flex-row gap-3 justify-between items-center">
         <button
           onClick={onPrev}
-          className="font-cormorant text-sm tracking-widest uppercase text-ink/40 hover:text-ink/70 transition-colors"
+          className="btn-quiet"
         >
-          ← Буцах
+          Буцах
         </button>
         <button
           onClick={handleSubmit}
           disabled={saving}
-          className={`group relative px-12 py-4 font-cormorant text-base tracking-widest uppercase overflow-hidden w-full sm:w-auto ${saving ? 'opacity-60 cursor-wait' : ''}`}
+          className={`btn btn-gold w-full sm:w-auto ${saving ? 'opacity-60 cursor-wait' : ''}`}
         >
-          <span className="absolute inset-0 transition-opacity duration-300"
-            style={{ background: 'linear-gradient(135deg, #F4EBD3, #C9A961, #8A6E2F)' }}
-          />
-          {!saving && (
-            <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-              style={{ background: 'linear-gradient(135deg, #8A6E2F, #C9A961, #F4EBD3)' }}
-            />
-          )}
           <span className="relative text-ink font-medium flex items-center justify-center gap-2">
             {saving ? 'Хадгалж байна…' : '💳 QPay-аар төлөх'}
           </span>

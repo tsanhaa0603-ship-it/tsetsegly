@@ -48,7 +48,7 @@ export default function Gift() {
   if (data === undefined) {
     return (
       <div className="min-h-screen bg-cream flex items-center justify-center">
-        <p className="font-cormorant text-ink/40 text-lg animate-pulse">Бэлэг уншиж байна…</p>
+        <p className="font-cormorant text-ink/65 text-lg animate-pulse">Бэлэг уншиж байна…</p>
       </div>
     )
   }
@@ -59,12 +59,12 @@ export default function Gift() {
       <div className="min-h-screen bg-cream flex flex-col items-center justify-center px-6 text-center">
         <div className="text-5xl mb-4">🥀</div>
         <h1 className="font-playfair italic text-3xl text-ink mb-2">Бэлэг олдсонгүй</h1>
-        <p className="font-cormorant text-ink/50 max-w-xs mb-6">
+        <p className="font-cormorant text-ink/65 max-w-xs mb-6">
           Энэ холбоос хүчингүй болсон эсвэл буруу байж магадгүй.
         </p>
         <Link
           to="/"
-          className="font-cormorant text-sm tracking-widest uppercase text-gold-dark border-b border-gold-mid/50 pb-0.5"
+          className="link-more"
         >
           Нүүр хуудас руу
         </Link>
@@ -95,7 +95,7 @@ export default function Gift() {
         <GoldOrb className="w-72 h-72 -bottom-20 -left-20" />
 
         <div className="relative z-10 text-center">
-          <p className="font-cormorant tracking-[0.4em] text-xs uppercase text-gold-dark/60 mb-6 animate-pulse">
+          <p className="font-cormorant text-xs text-gold-dark mb-6 animate-pulse">
             Tsetsegly
           </p>
 
@@ -128,18 +128,15 @@ export default function Gift() {
           <h1 className="font-playfair italic text-3xl md:text-4xl text-ink mb-2">
             {data.recipientName ? `${data.recipientName}, ` : ''}танд бэлэг ирлээ
           </h1>
-          <p className="font-cormorant text-lg text-ink/55 mb-8">
+          <p className="font-cormorant text-lg text-ink/75 mb-8">
             ✉ Нээхийн тулд дарна уу
           </p>
 
           <button
             onClick={open}
-            className="group relative px-10 py-3.5 font-cormorant text-base tracking-widest uppercase overflow-hidden"
+            className="btn btn-gold"
           >
-            <span className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #F4EBD3, #C9A961, #8A6E2F)' }} />
-            <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-              style={{ background: 'linear-gradient(135deg, #8A6E2F, #C9A961, #F4EBD3)' }} />
-            <span className="relative text-ink font-medium">Бэлэгээ нээх</span>
+            Бэлэгээ нээх
           </button>
         </div>
       </div>
@@ -160,7 +157,7 @@ export default function Gift() {
 
         {/* Intro */}
         <div className="text-center reveal" style={{ animationDelay: '0.1s' }}>
-          <p className="font-cormorant tracking-[0.4em] text-xs uppercase text-gold-dark/60 mb-3">
+          <p className="font-cormorant text-xs text-gold-dark mb-3">
             Tsetsegly · Танд зориулав
           </p>
           <div className="text-4xl mb-3">💐</div>
@@ -188,7 +185,7 @@ export default function Gift() {
                 {data.letterText}
               </p>
               {data.senderName && (
-                <p className="font-cormorant text-right text-ink/45 mt-6 text-base">
+                <p className="font-cormorant text-right text-ink/65 mt-6 text-base">
                   — {data.senderName}
                 </p>
               )}
@@ -199,7 +196,7 @@ export default function Gift() {
         {/* Music */}
         {media && (
           <div className="w-full reveal" style={{ animationDelay: '0.5s' }}>
-            <p className="font-cormorant tracking-[0.3em] text-xs uppercase text-gold-dark/50 mb-3 text-center flex items-center justify-center gap-2">
+            <p className="font-cormorant text-xs text-gold-dark mb-3 text-center flex items-center justify-center gap-2">
               <span className="animate-pulse">🎵</span> Танд зориулсан аялгуу
             </p>
             <div className="rounded-2xl overflow-hidden shadow-md">
@@ -219,7 +216,7 @@ export default function Gift() {
         {/* Photo carousel */}
         {photos.length > 0 && (
           <div className="w-full reveal" style={{ animationDelay: '0.65s' }}>
-            <p className="font-cormorant tracking-[0.3em] text-xs uppercase text-gold-dark/50 mb-4 text-center flex items-center justify-center gap-2">
+            <p className="font-cormorant text-xs text-gold-dark mb-4 text-center flex items-center justify-center gap-2">
               <span>📸</span> Бидний дурсамжууд
             </p>
             <PhotoCarousel photos={photos} />
@@ -231,7 +228,7 @@ export default function Gift() {
           <div className="rounded-3xl border border-gold-light/70 overflow-hidden"
             style={{ background: 'linear-gradient(160deg, #FFFDF8, #FAF7F2)' }}>
             <div className="px-6 pt-6 pb-2 text-center">
-              <p className="font-cormorant tracking-[0.3em] text-xs uppercase text-gold-dark/50">
+              <p className="font-cormorant text-xs text-gold-dark">
                 Таны баглаа
               </p>
             </div>
@@ -263,12 +260,12 @@ export default function Gift() {
                           <span>{f.emoji}</span>
                         )}
                         {f.name}
-                        {f.qty > 1 && <span className="text-ink/40">×{f.qty}</span>}
+                        {f.qty > 1 && <span className="text-ink/65">×{f.qty}</span>}
                       </span>
                     ))}
                   </div>
                 )}
-                <div className="flex flex-col gap-1 font-cormorant text-sm text-ink/55">
+                <div className="flex flex-col gap-1 font-cormorant text-sm text-ink/75">
                   {shapeItem && <p>◆ {shapeItem.name} хэлбэр</p>}
                   {wrapItem && <p>✦ {wrapItem.name} боолт</p>}
                   {ribbonItem && (
@@ -301,15 +298,15 @@ export default function Gift() {
         {/* Footer */}
         <div className="text-center pt-8 pb-2 reveal" style={{ animationDelay: '1s' }}>
           <Link to="/" className="font-playfair italic text-2xl gold-text">Tsetsegly</Link>
-          <p className="font-cormorant text-sm text-ink/40 tracking-widest uppercase mt-1">
+          <p className="font-cormorant text-sm text-ink/65 mt-1">
             Made-to-order flowers
           </p>
           <Link
             to="/build?utm_source=gift&utm_medium=referral&utm_campaign=gift_page"
             onClick={trackGiftCtaClick}
-            className="inline-block mt-5 font-cormorant text-sm tracking-widest uppercase text-gold-dark border-b border-gold-mid/40 pb-0.5 hover:border-gold-mid transition-colors"
+            className="inline-block mt-5 link-more"
           >
-            Өөрөө баглаа бүтээх →
+            Өөрөө баглаа бүтээх
           </Link>
         </div>
       </div>

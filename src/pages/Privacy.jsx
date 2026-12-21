@@ -55,7 +55,7 @@ export default function Privacy() {
     <div className="bg-cream min-h-screen">
       <section className="pt-28 pb-10 px-6">
         <div className="max-w-3xl mx-auto text-center">
-          <p className="font-cormorant tracking-[0.4em] text-sm uppercase text-gold-dark/70 mb-4">
+          <p className="font-cormorant text-sm text-gold-dark mb-4">
             Tsetsegly · Нууцлал
           </p>
           <h1 className="font-playfair italic text-5xl md:text-6xl text-ink mb-4">
@@ -69,7 +69,7 @@ export default function Privacy() {
             Tsetsegly (tsetsegly.mn) таны хувийн мэдээллийг хэрхэн цуглуулж, ашиглаж,
             хамгаалдгийг энд тайлбарлав.
           </p>
-          <p className="font-cormorant text-sm text-ink/50 mt-2">Шинэчилсэн: {UPDATED}</p>
+          <p className="font-cormorant text-sm text-ink/65 mt-2">Шинэчилсэн: {UPDATED}</p>
         </div>
       </section>
 
