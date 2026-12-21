@@ -8,7 +8,7 @@ function needsBorder(hex) {
   return /^#?(F|E)/i.test(hex || '')
 }
 
-export default function Step1Flowers({ catalog: fullCatalog, selected, onChange, onNext }) {
+export default function Step1Flowers({ catalog: fullCatalog, loading, selected, onChange, onNext }) {
   // Дууссан өнгийг нууна; бүх өнгө нь дууссан цэцгийг ангиллаас хасна.
   // Үнэ/нэрийг (flat, calcTotal) бүтэн каталогоос авна — сагсанд байгаа нь алдагдахгүй.
   const catalog = (fullCatalog || [])
@@ -39,6 +39,7 @@ export default function Step1Flowers({ catalog: fullCatalog, selected, onChange,
     .map(([vKey]) => ({ vKey, name: flat[vKey].name, stock: flat[vKey].available ? flat[vKey].stock : 0 }))
 
   function adjust(vKey, delta) {
+    if (loading && delta > 0) return // үлдэгдэл мэдэгдэхээс өмнө нэмэхгүй
     const cur = selected[vKey] || 0
     const next = Math.max(0, Math.min(cur + delta, delta > 0 ? maxOf(vKey) : Infinity))
     if (next === cur && delta > 0) return
@@ -117,7 +118,7 @@ export default function Step1Flowers({ catalog: fullCatalog, selected, onChange,
               const picked = qty > 0
               const stock = typeof c.stock === 'number' ? c.stock : null
               const soldOut = stock !== null && stock <= 0
-              const atMax = stock !== null && qty >= stock
+              const atMax = loading || (stock !== null && qty >= stock)
               return (
                 <div
                   key={c.key}
@@ -165,7 +166,9 @@ export default function Step1Flowers({ catalog: fullCatalog, selected, onChange,
                     <p className="font-playfair text-base text-ink leading-tight min-h-[2.5rem]">{c.name}</p>
                     <div className="flex items-baseline justify-between gap-2 mb-2.5">
                       <p className="font-cormorant text-lg font-medium" style={{ color: '#8A6E2F' }}>
-                        <Price value={c.price} className="font-cormorant text-lg font-medium" style={{ color: '#8A6E2F' }} />
+                        {loading ? '₮ …' : (
+                          <Price value={c.price} className="font-cormorant text-lg font-medium" style={{ color: '#8A6E2F' }} />
+                        )}
                       </p>
                       {stock !== null && (
                         <p className={`font-cormorant text-xs whitespace-nowrap ${
@@ -187,12 +190,16 @@ export default function Step1Flowers({ catalog: fullCatalog, selected, onChange,
                         <button
                           onClick={() => adjust(vKey, +1)}
                           disabled={atMax}
-                          title={atMax ? 'Үлдэгдэл хүрэлцэхгүй' : undefined}
+                          title={atMax && !loading ? 'Үлдэгдэл хүрэлцэхгүй' : undefined}
                           className={`w-9 h-9 rounded-full text-cream flex items-center justify-center text-xl leading-none transition-all shadow-sm ${
                             atMax ? 'opacity-30 cursor-not-allowed' : 'hover:opacity-85 active:scale-95'}`}
                           style={{ background: 'linear-gradient(135deg, #C9A961, #8A6E2F)' }}
                           aria-label="Нэмэх"
                         >+</button>
+                      </div>
+                    ) : loading ? (
+                      <div className="w-full py-2 rounded-xl font-cormorant text-sm tracking-wide text-center text-ink/45 border-2 border-gold-light/60 animate-pulse">
+                        Ачаалж байна…
                       </div>
                     ) : soldOut ? (
                       <div className="w-full py-2 rounded-xl font-cormorant text-sm tracking-widest uppercase text-center text-ink/35 border-2 border-ink/10 cursor-not-allowed">
@@ -261,7 +268,7 @@ export default function Step1Flowers({ catalog: fullCatalog, selected, onChange,
 
       <WizardNav
         onNext={() => { trackBeginBuild(); onNext() }}
-        nextDisabled={totalSelected === 0 || overStock.length > 0}
+        nextDisabled={loading || totalSelected === 0 || overStock.length > 0}
         nextLabel="Боолт сонгох →"
       />
     </div>
