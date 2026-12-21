@@ -9,6 +9,7 @@ import Customer from '../models/Customer.js'
 import Occasion from '../models/Occasion.js'
 import { findValidCoupon, redeemCoupon } from '../services/reminders.js'
 import { isValidType } from '../services/occasions.js'
+import { normalizePhone } from '../utils/phone.js'
 
 const router = Router()
 const STATUS_FLOW = ['new', 'preparing', 'ready', 'delivered']
@@ -20,6 +21,8 @@ router.post('/', optionalCustomer, async (req, res) => {
     if (!b.customerName || !b.customerPhone) {
       return res.status(400).json({ error: 'Нэр болон утасны дугаар шаардлагатай' })
     }
+    const customerPhone = normalizePhone(b.customerPhone)
+    if (!customerPhone) return res.status(400).json({ error: 'Захиалагчийн утасны дугаар буруу байна' })
     const d = b.delivery || {}
     if (!d.zone || !d.address || !d.recipientPhone) {
       return res.status(400).json({ error: 'Хүргэлтийн бүс, хаяг, хүлээн авагчийн утас шаардлагатай' })
@@ -52,7 +55,7 @@ router.post('/', optionalCustomer, async (req, res) => {
       if (!r.ok) return res.status(400).json({ error: r.error })
       if (!req.customerId && r.coupon.customer) {
         const owner = await Customer.findById(r.coupon.customer).select('phone').lean()
-        if (owner?.phone !== String(b.customerPhone).replace(/\D/g, '')) {
+        if (owner?.phone !== customerPhone) {
           return res.status(400).json({ error: 'Кодыг SMS ирсэн дугаараар эсвэл нэвтэрч ашиглана уу' })
         }
       }
@@ -94,7 +97,7 @@ router.post('/', optionalCustomer, async (req, res) => {
       discount: Math.max(0, Number(b.discount) || 0),
       promo: String(b.promo || '').slice(0, 80),
       customerName: b.customerName,
-      customerPhone: b.customerPhone,
+      customerPhone,
       status: 'new',
     })
     if (couponCode && !(await redeemCoupon(couponCode, order._id))) {

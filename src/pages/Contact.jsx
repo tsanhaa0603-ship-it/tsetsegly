@@ -7,6 +7,8 @@ import {
   LAST_SAME_DAY_HOUR,
   CITY_DELIVERY_FEE,
 } from '../lib/delivery'
+import { sendContactMessage } from '../lib/api'
+import { normalizePhone, PHONE_ERROR } from '../lib/phone'
 
 function GoldOrb({ className }) {
   return (
@@ -34,23 +36,34 @@ const SOCIALS = [
 ]
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', phone: '', message: '' })
+  const [form, setForm] = useState({ name: '', phone: '', message: '', website: '' })
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
 
   function set(field, value) {
     setForm((f) => ({ ...f, [field]: value }))
-    setErrors((e) => ({ ...e, [field]: '' }))
+    setErrors((e) => ({ ...e, [field]: '', submit: '' }))
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
+    if (sending) return
     const err = {}
     if (!form.name.trim()) err.name = 'Нэрээ оруулна уу'
-    if (!form.phone.trim()) err.phone = 'Утсаа оруулна уу'
+    if (!normalizePhone(form.phone)) err.phone = PHONE_ERROR
     if (!form.message.trim()) err.message = 'Мэдэгдлээ бичнэ үү'
     if (Object.keys(err).length) { setErrors(err); return }
-    setSent(true)
+    setErrors({})
+    setSending(true)
+    try {
+      await sendContactMessage(form)
+      setSent(true)
+    } catch (ex) {
+      setErrors({ submit: ex.message })
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -212,6 +225,7 @@ export default function Contact() {
                     value={form.name}
                     onChange={(e) => set('name', e.target.value)}
                     placeholder="Таны нэр"
+                    maxLength={80}
                     className={`w-full rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 bg-white/60 focus:outline-none transition-colors ${errors.name ? 'border-red-300' : 'border-gold-light/80 focus:border-gold-mid'}`}
                   />
                   {errors.name && <p className="font-cormorant text-xs text-red-400 mt-1">{errors.name}</p>}
@@ -223,7 +237,8 @@ export default function Contact() {
                     type="tel"
                     value={form.phone}
                     onChange={(e) => set('phone', e.target.value)}
-                    placeholder="Утасны дугаар"
+                    placeholder="8844 4310 эсвэл +82 10 1234 5678"
+                    maxLength={24}
                     className={`w-full rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 bg-white/60 focus:outline-none transition-colors ${errors.phone ? 'border-red-300' : 'border-gold-light/80 focus:border-gold-mid'}`}
                   />
                   {errors.phone && <p className="font-cormorant text-xs text-red-400 mt-1">{errors.phone}</p>}
@@ -235,20 +250,38 @@ export default function Contact() {
                     value={form.message}
                     onChange={(e) => set('message', e.target.value)}
                     rows={4}
+                    maxLength={2000}
                     placeholder="Захиалга эсвэл асуултаа бичнэ үү…"
                     className={`w-full rounded-xl border px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 bg-white/60 focus:outline-none resize-none transition-colors ${errors.message ? 'border-red-300' : 'border-gold-light/80 focus:border-gold-mid'}`}
                   />
                   {errors.message && <p className="font-cormorant text-xs text-red-400 mt-1">{errors.message}</p>}
                 </div>
 
+                {/* Спам ботын урхи: хүнд харагдахгүй */}
+                <input
+                  type="text"
+                  name="website"
+                  value={form.website}
+                  onChange={(e) => set('website', e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
+
+                {errors.submit && (
+                  <p role="alert" className="font-cormorant text-base text-red-600">{errors.submit}</p>
+                )}
+
                 <button
                   type="submit"
-                  className="group relative mt-1 py-3.5 font-cormorant text-base tracking-widest uppercase overflow-hidden rounded-xl"
+                  disabled={sending}
+                  className="disabled:opacity-60 group relative mt-1 py-3.5 font-cormorant text-base tracking-widest uppercase overflow-hidden rounded-xl"
                 >
                   <span className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #F4EBD3, #C9A961, #8A6E2F)' }} />
                   <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                     style={{ background: 'linear-gradient(135deg, #8A6E2F, #C9A961, #F4EBD3)' }} />
-                  <span className="relative text-ink font-medium">Илгээх</span>
+                  <span className="relative text-ink font-medium">{sending ? 'Илгээж байна…' : 'Илгээх'}</span>
                 </button>
               </form>
             )}

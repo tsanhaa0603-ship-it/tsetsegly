@@ -98,7 +98,7 @@ router.get('/customers', async (req, res) => {
 })
 
 router.get('/customers/:phone', async (req, res) => {
-  const phone = String(req.params.phone).replace(/\D/g, '')
+  const phone = String(req.params.phone).replace(/(?!^\+)\D/g, '') // гадаад дугаарын эхний + үлдэнэ
   const customer = await Customer.findOne({ phone }).lean()
   const [orders, occasions, coupons] = await Promise.all([
     Order.find({ customerPhone: phone })
