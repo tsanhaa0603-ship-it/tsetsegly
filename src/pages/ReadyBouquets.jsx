@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { bouquetImages } from '../lib/bouquetImages'
+import { bouquetImages, isVideo } from '../lib/bouquetImages'
 import { fetchReadyBouquets } from '../lib/api'
 import Price from '../components/Price'
 import { readyOrderState } from '../lib/readyOrder'
@@ -73,7 +73,12 @@ export default function ReadyBouquets() {
                   {/* Image */}
                   <MaybeLink slug={b.slug} className="relative aspect-[4/5] overflow-hidden block" style={{ background: '#FAF7F2' }}>
                     {(() => {
-                      const imgs = bouquetImages(b)
+                      const media = bouquetImages(b)
+                      const imgs = media.filter((x) => !isVideo(x))
+                      const badge = [
+                        imgs.length > 1 && `${imgs.length} зураг`,
+                        media.length > imgs.length && 'бичлэг',
+                      ].filter(Boolean).join(' · ')
                       if (imgs.length === 0) return <div className="w-full h-full flex items-center justify-center text-5xl">💐</div>
                       return (
                         <>
@@ -82,9 +87,9 @@ export default function ReadyBouquets() {
                             <img src={imgs[1]} alt="" aria-hidden="true" loading="lazy"
                               className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                           )}
-                          {imgs.length > 1 && (
+                          {badge && (
                             <span className="absolute top-3 right-3 rounded-full px-2 py-0.5 font-cormorant text-xs text-ink/70" style={{ background: 'rgba(250,247,242,0.85)' }}>
-                              {imgs.length} зураг
+                              {badge}
                             </span>
                           )}
                         </>

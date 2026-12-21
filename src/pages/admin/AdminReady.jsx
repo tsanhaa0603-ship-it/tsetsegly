@@ -49,7 +49,7 @@ function BouquetForm({ initial, onSave, onCancel }) {
           <input className={inputCls} value={f.image} onChange={(e) => set('image', e.target.value)} placeholder="/flowers/rose-red.png" />
         </div>
         <div className="sm:col-span-2">
-          <label className="text-sm text-leaf-950/70 mb-1 block">Нэмэлт зурагнууд (мөр бүрт нэг URL)</label>
+          <label className="text-sm text-leaf-950/70 mb-1 block">Нэмэлт зураг, бичлэг (мөр бүрт нэг URL, бичлэг бол .mp4)</label>
           <textarea rows={3} className={inputCls}
             value={Array.isArray(f.images) ? f.images.join('\n') : (f.images || '')}
             onChange={(e) => set('images', e.target.value.split('\n'))}
