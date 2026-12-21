@@ -26,13 +26,18 @@ export default function Build() {
   const ready = location.state?.ready || null
   const [step, setStep] = useState(location.state?.startStep || 1)
   const [catalog, setCatalog] = useState(DEFAULT_CATALOG)
+  const [catalogReady, setCatalogReady] = useState(false) // бодит үнэ, үлдэгдэл ирсэн эсэх
   const [wrappings, setWrappings] = useState(DEFAULT_WRAPPINGS)
   const [shapes, setShapes] = useState(DEFAULT_SHAPES)
 
   // Цэцгийн каталогийг backend-аас татна (амжилтгүй бол default)
   useEffect(() => {
     let active = true
-    fetchFlowers().then((c) => { if (active) setCatalog(c) })
+    fetchFlowers().then((c) => {
+      if (!active) return
+      setCatalog(c)
+      setCatalogReady(true)
+    })
     fetchWrappings().then((w) => { if (active) setWrappings(w) })
     fetchShapes().then((s) => { if (active) setShapes(s) })
     return () => { active = false }
@@ -92,6 +97,7 @@ export default function Build() {
       {step === 1 && (
         <Step1Flowers
           catalog={catalog}
+          loading={!catalogReady}
           selected={order.flowers}
           onChange={(flowers) => setOrder((o) => ({ ...o, flowers }))}
           onNext={next}
