@@ -18,7 +18,7 @@ export default function Navbar() {
     <header className="fixed top-0 left-0 right-0 z-50 bg-cream/90 backdrop-blur-sm border-b border-gold-light/60">
       <nav className="max-w-6xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5 select-none">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5 select-none">
           <img
             src="/logo.png"
             alt="Tsetsegly"
@@ -29,14 +29,14 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <ul className="hidden md:flex items-center gap-5 lg:gap-8">
+        <ul className="hidden lg:flex items-center gap-5 xl:gap-8">
           {navLinks.map((link) => {
             const active = location.pathname === link.to
             return (
               <li key={link.to}>
                 <Link
                   to={link.to}
-                  className={`font-cormorant text-base tracking-widest uppercase transition-colors duration-200 ${
+                  className={`font-cormorant text-base tracking-wide xl:tracking-widest uppercase whitespace-nowrap transition-colors duration-200 ${
                     active
                       ? 'gold-text font-medium'
                       : 'text-ink/60 hover:text-ink'
@@ -51,7 +51,7 @@ export default function Navbar() {
 
         {/* Mobile hamburger */}
         <button
-          className="md:hidden flex flex-col gap-1.5 p-2"
+          className="lg:hidden flex flex-col gap-1.5 p-2"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Цэс нээх"
         >
@@ -63,7 +63,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden bg-cream border-t border-gold-light/60 px-6 py-6 flex flex-col gap-5">
+        <div className="lg:hidden bg-cream border-t border-gold-light/60 px-6 py-6 flex flex-col gap-5">
           {navLinks.map((link) => (
             <Link
               key={link.to}
