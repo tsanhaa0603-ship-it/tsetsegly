@@ -50,7 +50,7 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
   }
 
   if (!catalog.length) {
-    return <div className="text-center py-16 font-cormorant text-ink/40 animate-pulse">Цэцгүүд ачааллаж байна…</div>
+    return <div className="text-center py-16 font-cormorant text-ink/65 animate-pulse">Цэцгүүд ачааллаж байна…</div>
   }
 
   return (
@@ -59,10 +59,10 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="font-playfair italic text-2xl text-ink">Цэцэг сонгох</h2>
-          <p className="font-cormorant text-ink/50 mt-0.5">Ангилал сонгоод, өнгийг нь сагсанд нэмнэ үү</p>
+          <p className="font-cormorant text-ink/65 mt-0.5">Ангилал сонгоод, өнгийг нь сагсанд нэмнэ үү</p>
         </div>
         {totalSelected > 0 && (
-          <div className="px-4 py-2 rounded-full font-cormorant text-base text-ink flex items-center gap-2 shadow-sm"
+          <div className="shrink-0 whitespace-nowrap px-4 py-2 rounded-full font-cormorant text-base text-ink flex items-center gap-2 shadow-sm"
             style={{ background: 'linear-gradient(135deg, #F4EBD3, #C9A961)' }}>
             <span className="text-lg">🌸</span>
             <span className="font-medium">{totalSelected} цэцэг</span>
@@ -71,7 +71,7 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
       </div>
 
       {/* ── Category tabs ── */}
-      <div className="flex flex-wrap gap-2 mb-7">
+      <div className="-mx-4 px-4 py-2 flex gap-2 overflow-x-auto [scrollbar-width:none] sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible mb-5">
         {catalog.map((f) => {
           const isActive = activeKey === f.key
           const cnt = typeCount(f.key)
@@ -79,10 +79,10 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
             <button
               key={f.key}
               onClick={() => setActiveKey(f.key)}
-              className={`relative flex items-center gap-2 rounded-full font-cormorant text-base px-4 py-2.5 transition-all duration-200 ${
+              className={`relative shrink-0 whitespace-nowrap flex items-center gap-2 rounded-full font-cormorant text-base px-4 py-2.5 transition-all duration-200 ${
                 isActive
                   ? 'text-ink font-medium shadow-md scale-105'
-                  : 'text-ink/60 bg-white/60 border border-gold-light/70 hover:border-gold-mid/60 hover:text-ink'
+                  : 'text-ink/75 bg-white/60 border border-gold-light/70 hover:border-gold-mid/60 hover:text-ink'
               }`}
               style={isActive ? { background: 'linear-gradient(135deg, #F4EBD3, #C9A961)' } : undefined}
             >
@@ -107,7 +107,7 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
           <div className="flex items-baseline gap-2 mb-4">
             <span className="text-2xl">{active.emoji}</span>
             <h3 className="font-playfair italic text-2xl text-ink">{active.name}</h3>
-            {active.hint && <span className="font-cormorant text-base text-ink/40">— {active.hint}</span>}
+            {active.hint && <span className="font-cormorant text-base text-ink/65">— {active.hint}</span>}
           </div>
 
           {/* Grid: mobile 2, бусад 3 (хажууд нь баглааны харагдац) */}
@@ -151,7 +151,7 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
                       </div>
                     )}
                     {soldOut && (
-                      <div className="absolute inset-x-0 bottom-0 py-1.5 text-center font-cormorant text-sm tracking-widest uppercase text-cream"
+                      <div className="absolute inset-x-0 bottom-0 py-1.5 text-center font-cormorant text-sm text-cream"
                         style={{ background: 'rgba(42,36,30,0.72)' }}>
                         Дууссан
                       </div>
@@ -164,7 +164,7 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
                   {/* Info */}
                   <div className="p-3">
                     <p className="font-playfair text-base text-ink leading-tight min-h-[2.5rem]">{c.name}</p>
-                    <div className="flex items-baseline justify-between gap-2 mb-2.5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 mb-2.5">
                       <p className="font-cormorant text-lg font-medium" style={{ color: '#8A6E2F' }}>
                         {loading ? '₮ …' : (
                           <Price value={c.price} className="font-cormorant text-lg font-medium" style={{ color: '#8A6E2F' }} />
@@ -172,8 +172,8 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
                       </p>
                       {stock !== null && (
                         <p className={`font-cormorant text-xs whitespace-nowrap ${
-                          soldOut ? 'text-red-500/80' : stock <= 5 ? 'text-amber-600' : 'text-ink/45'}`}>
-                          Үлдэгдэл: {Math.max(0, stock)} ш
+                          soldOut ? 'text-red-500/80' : stock <= 5 ? 'text-amber-600' : 'text-ink/65'}`}>
+                          {Math.max(0, stock)} ш үлдсэн
                         </p>
                       )}
                     </div>
@@ -183,7 +183,7 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
                       <div className="flex items-center justify-between">
                         <button
                           onClick={() => adjust(vKey, -1)}
-                          className="w-9 h-9 rounded-full border-2 border-gold-mid/60 text-gold-dark font-playfair text-xl leading-none flex items-center justify-center hover:bg-gold-light/50 active:scale-95 transition-all"
+                          className="w-11 h-11 rounded-full border-2 border-gold-mid/60 text-gold-dark font-playfair text-xl leading-none flex items-center justify-center hover:bg-gold-light/50 active:scale-95 transition-all"
                           aria-label="Хасах"
                         >−</button>
                         <span className="font-playfair text-xl text-ink font-medium w-8 text-center">{qty}</span>
@@ -191,28 +191,28 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
                           onClick={() => adjust(vKey, +1)}
                           disabled={atMax}
                           title={atMax && !loading ? 'Үлдэгдэл хүрэлцэхгүй' : undefined}
-                          className={`w-9 h-9 rounded-full text-cream flex items-center justify-center text-xl leading-none transition-all shadow-sm ${
+                          className={`w-11 h-11 rounded-full text-cream flex items-center justify-center text-xl leading-none transition-all shadow-sm ${
                             atMax ? 'opacity-30 cursor-not-allowed' : 'hover:opacity-85 active:scale-95'}`}
                           style={{ background: 'linear-gradient(135deg, #C9A961, #8A6E2F)' }}
                           aria-label="Нэмэх"
                         >+</button>
                       </div>
                     ) : loading ? (
-                      <div className="w-full py-2 rounded-xl font-cormorant text-sm tracking-wide text-center text-ink/45 border-2 border-gold-light/60 animate-pulse">
+                      <div className="w-full py-2 rounded-xl font-cormorant text-sm text-center text-ink/65 border-2 border-gold-light/60 animate-pulse">
                         Ачаалж байна…
                       </div>
                     ) : soldOut ? (
-                      <div className="w-full py-2 rounded-xl font-cormorant text-sm tracking-widest uppercase text-center text-ink/35 border-2 border-ink/10 cursor-not-allowed">
+                      <div className="w-full py-2 rounded-xl font-cormorant text-sm text-center text-ink/65 border-2 border-ink/10 cursor-not-allowed">
                         Дууссан
                       </div>
                     ) : (
                       <button
+                        type="button"
                         onClick={() => adjust(vKey, +1)}
-                        className="w-full py-2 rounded-xl font-cormorant text-sm tracking-widest uppercase text-gold-dark border-2 border-gold-mid/40 hover:text-cream hover:border-transparent transition-all duration-200 relative overflow-hidden group/btn"
+                        aria-label={`Нэмэх: ${c.name}`}
+                        className="btn btn-line btn-sm w-full"
                       >
-                        <span className="absolute inset-0 opacity-0 group-hover/btn:opacity-100 transition-opacity"
-                          style={{ background: 'linear-gradient(135deg, #C9A961, #8A6E2F)' }} />
-                        <span className="relative">+ Нэмэх</span>
+                        Нэмэх
                       </button>
                     )}
                   </div>
@@ -226,7 +226,7 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
       {/* Selected summary */}
       {totalSelected > 0 && (
         <div className="rounded-xl border border-gold-light/80 p-4 mb-2 bg-gradient-to-r from-gold-light/30 to-transparent">
-          <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-2">Сонгосон цэцгүүд</p>
+          <p className="font-cormorant text-xs text-ink/65 mb-2">Сонгосон цэцгүүд</p>
           <div className="flex flex-wrap gap-2 mb-3">
             {Object.entries(selected).map(([vKey, qty]) => {
               const m = flat[vKey]
@@ -238,13 +238,13 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
                   ) : (
                     <span className="w-3 h-3 rounded-full" style={{ background: m.hex, border: needsBorder(m.hex) ? '1px solid rgba(0,0,0,0.12)' : 'none' }} />
                   )}
-                  {m.name} <span className="text-ink/40">×{qty}</span>
+                  {m.name} <span className="text-ink/65">×{qty}</span>
                 </span>
               )
             })}
           </div>
           <div className="flex items-center justify-between border-t border-gold-light/60 pt-2.5">
-            <span className="font-cormorant text-ink/60">Цэцгийн үнэ нийт:</span>
+            <span className="font-cormorant text-ink/75">Цэцгийн үнэ нийт:</span>
             <Price value={grandTotal} className="font-playfair text-xl text-ink" />
           </div>
         </div>
@@ -269,7 +269,7 @@ export default function Step1Flowers({ catalog: fullCatalog, loading, selected, 
       <WizardNav
         onNext={() => { trackBeginBuild(); onNext() }}
         nextDisabled={loading || totalSelected === 0 || overStock.length > 0}
-        nextLabel="Боолт сонгох →"
+        nextLabel={totalSelected === 0 ? 'Цэцгээ сонгоно уу' : 'Боолт сонгох'}
       />
     </div>
   )

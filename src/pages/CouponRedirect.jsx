@@ -20,7 +20,7 @@ export default function CouponRedirect() {
 
   if (to) return <Navigate to={to} replace />
   return (
-    <div className="min-h-screen bg-cream pt-32 text-center font-cormorant text-ink/50">
+    <div className="min-h-screen bg-cream pt-32 text-center font-cormorant text-ink/65">
       Таны хямдралыг идэвхжүүлж байна…
     </div>
   )

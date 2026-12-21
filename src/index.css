@@ -13,13 +13,104 @@
     background-color: #FAF7F2;
     color: #1A1A1A;
     font-family: 'Cormorant Garamond', serif;
+    font-variant-numeric: lining-nums; /* үнэ, цаг: 0 нь "о" шиг харагдахгүй */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  button, input, textarea, select {
+    font-variant-numeric: inherit;
   }
 
   #root {
     width: 100%;
     min-height: 100svh;
+  }
+}
+
+@layer components {
+  /* Cormorant нимгэн, жижиг харагддаг үсэг: уншихад амар болгож нэг шат томруулна */
+  .font-cormorant { font-weight: 500; }
+  .font-cormorant.text-xs { font-size: 0.9375rem; line-height: 1.3rem; }
+  .font-cormorant.text-sm { font-size: 1rem; line-height: 1.4rem; }
+  .font-cormorant.text-base { font-size: 1.125rem; line-height: 1.6rem; }
+
+  /* ── Товч: бүх хуудсанд нэг загвар ── */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.625rem 1.75rem;
+    border-radius: 12px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.25s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.975); }
+  .btn:disabled { cursor: not-allowed; }
+
+  .btn-gold {
+    color: #1A1A1A;
+    background: linear-gradient(135deg, #EBDCB5 0%, #C9A961 60%, #BC9A50 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(138, 110, 47, 0.35);
+  }
+  /* Алтан цаасан дээгүүр гэрэл гулсах мэт */
+  .btn-gold::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%);
+    transform: translateX(-100%);
+  }
+  .btn-gold:disabled { background: #EDE6D8; color: rgba(26, 26, 26, 0.65); box-shadow: none; }
+  .btn-gold:disabled::after { display: none; }
+
+  .btn-line { border: 1px solid #C9A961; color: #6F5824; background: transparent; }
+  .btn-line:active { background: #F4EBD3; }
+  .btn-cream { border: 1px solid rgba(244, 235, 211, 0.55); color: #FAF7F2; }
+
+  .btn-sm { min-height: 2.75rem; padding: 0.5rem 1rem; font-size: 1.0625rem; }
+
+  .btn-quiet {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border-radius: 12px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: rgba(26, 26, 26, 0.75);
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .link-more {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    color: #8A6E2F;
+    padding-bottom: 2px;
+    background: linear-gradient(#C9A961, #C9A961) 0 100% / 100% 1px no-repeat;
+    transition: background-size 0.3s ease, color 0.2s ease;
+  }
+
+  @media (hover: hover) {
+    .btn-gold:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px rgba(138, 110, 47, 0.32); }
+    .btn-gold:hover:not(:disabled)::after { transform: translateX(100%); transition: transform 0.7s ease; }
+    .btn-line:hover { background: #F4EBD3; }
+    .btn-cream:hover { background: rgba(244, 235, 211, 0.12); border-color: #F4EBD3; }
+    .btn-quiet:hover { color: #1A1A1A; background: rgba(201, 169, 97, 0.14); }
+    .link-more:hover { color: #6F5824; background-size: 40% 1px; }
   }
 }
 
@@ -29,7 +120,7 @@
   }
 
   .gold-text {
-    background: linear-gradient(135deg, #F4EBD3 0%, #C9A961 50%, #8A6E2F 100%);
+    background: linear-gradient(135deg, #C9A961 0%, #A98A45 45%, #8A6E2F 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -53,6 +144,35 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Нүүр хуудас нээгдэхэд ганц удаа: зураг тодорно */
+@keyframes hero-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+.hero-photo { animation: hero-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+.menu-in { animation: menu-in 0.2s ease-out both; }
+
+/* Гараас удирдахад аль товч дээр байгаа нь харагдана */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid #8A6E2F;
+  outline-offset: 2px;
+}
+.on-dark :where(a, button):focus-visible { outline-color: #F4EBD3; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

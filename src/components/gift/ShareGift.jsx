@@ -166,13 +166,8 @@ export default function ShareGift({
           <button
             onClick={prepare}
             disabled={busy}
-            className={`group relative px-6 py-3.5 font-cormorant text-sm tracking-widest uppercase overflow-hidden rounded-xl ${busy ? 'opacity-70 cursor-wait' : ''}`}
+            className={`btn btn-gold ${busy ? 'opacity-70 cursor-wait' : ''}`}
           >
-            <span className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #F4EBD3, #C9A961, #8A6E2F)' }} />
-            {!busy && (
-              <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                style={{ background: 'linear-gradient(135deg, #8A6E2F, #C9A961, #F4EBD3)' }} />
-            )}
             {busy && progress > 0 && (
               <span className="absolute inset-y-0 left-0 transition-all duration-150"
                 style={{ width: `${Math.round(progress * 100)}%`, background: 'rgba(255,255,255,0.35)' }} />
@@ -201,11 +196,8 @@ export default function ShareGift({
 
             <button
               onClick={shareMedia}
-              className="group relative px-6 py-3.5 font-cormorant text-sm tracking-widest uppercase overflow-hidden rounded-xl"
+              className="btn btn-gold"
             >
-              <span className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #F4EBD3, #C9A961, #8A6E2F)' }} />
-              <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                style={{ background: 'linear-gradient(135deg, #8A6E2F, #C9A961, #F4EBD3)' }} />
               <span className="relative text-ink font-medium flex items-center justify-center gap-2">
                 <span aria-hidden="true">📤</span> Story-д хуваалцах
               </span>
@@ -213,11 +205,11 @@ export default function ShareGift({
 
             <div className="flex gap-2.5">
               <button onClick={download}
-                className="flex-1 px-4 py-2.5 font-cormorant text-sm tracking-widest uppercase rounded-xl border border-gold-mid/40 text-ink/70 hover:bg-gold-light/30 hover:text-ink transition-colors">
+                className="flex-1 btn btn-line">
                 ⬇ Татах
               </button>
               <button onClick={() => { setMedia(null); setNote('') }}
-                className="flex-1 px-4 py-2.5 font-cormorant text-sm tracking-widest uppercase rounded-xl border border-gold-mid/40 text-ink/70 hover:bg-gold-light/30 hover:text-ink transition-colors">
+                className="flex-1 btn btn-line">
                 ↻ Дахин
               </button>
             </div>
@@ -228,13 +220,13 @@ export default function ShareGift({
         <div className="flex gap-2.5">
           <button
             onClick={shareLink}
-            className="flex-1 px-4 py-3 font-cormorant text-sm tracking-widest uppercase rounded-xl border border-gold-mid/40 text-ink/70 hover:bg-gold-light/30 hover:text-ink transition-colors"
+            className="flex-1 btn btn-line"
           >
             💌 {canShare ? 'Илгээх' : 'Холбоос'}
           </button>
           <button
             onClick={copyLink}
-            className="flex-1 px-4 py-3 font-cormorant text-sm tracking-widest uppercase rounded-xl border border-gold-mid/40 text-ink/70 hover:bg-gold-light/30 hover:text-ink transition-colors"
+            className="flex-1 btn btn-line"
           >
             {copied ? '✓ Хууллаа' : 'Хуулах'}
           </button>
@@ -243,7 +235,7 @@ export default function ShareGift({
 
       {/* Тайлбар */}
       <p
-        className="font-cormorant text-xs text-ink/40 mt-3 max-w-xs mx-auto leading-relaxed"
+        className="font-cormorant text-xs text-ink/65 mt-3 max-w-xs mx-auto leading-relaxed"
         aria-live="polite"
       >
         {failed

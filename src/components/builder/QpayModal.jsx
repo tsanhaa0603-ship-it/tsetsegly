@@ -101,7 +101,7 @@ export default function QpayModal({ orderId, amount, onPaid, onClose }) {
         {/* Close */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full flex items-center justify-center text-ink/40 hover:text-ink/80 hover:bg-gold-light/40 transition-colors"
+          className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full flex items-center justify-center text-ink/65 hover:text-ink hover:bg-gold-light/40 transition-colors"
           aria-label="Хаах"
         >
           ✕
@@ -109,7 +109,7 @@ export default function QpayModal({ orderId, amount, onPaid, onClose }) {
 
         {/* Header */}
         <div className="px-6 pt-7 pb-4 text-center">
-          <p className="font-cormorant tracking-[0.3em] text-xs uppercase text-gold-dark/70 mb-1">
+          <p className="font-cormorant text-xs text-gold-dark mb-1">
             QPay төлбөр
           </p>
           <h3 className="font-playfair italic text-2xl text-ink">{fmt(amount)}</h3>
@@ -125,7 +125,7 @@ export default function QpayModal({ orderId, amount, onPaid, onClose }) {
           {loading && (
             <div className="py-12 flex flex-col items-center gap-4">
               <Spinner />
-              <p className="font-cormorant text-ink/50">Нэхэмжлэх үүсгэж байна…</p>
+              <p className="font-cormorant text-ink/65">Нэхэмжлэх үүсгэж байна…</p>
             </div>
           )}
 
@@ -136,7 +136,7 @@ export default function QpayModal({ orderId, amount, onPaid, onClose }) {
               <p className="font-cormorant text-base text-ink/70 mb-5">{error}</p>
               <button
                 onClick={retry}
-                className="px-6 py-2.5 rounded-xl font-cormorant text-sm tracking-wide uppercase text-cream"
+                className="px-6 py-2.5 rounded-xl font-cormorant text-sm text-cream"
                 style={{ background: 'linear-gradient(135deg, #C9A961, #8A6E2F)' }}
               >
                 Дахин оролдох
@@ -153,7 +153,7 @@ export default function QpayModal({ orderId, amount, onPaid, onClose }) {
               </p>
               <button
                 onClick={retry}
-                className="px-6 py-2.5 rounded-xl font-cormorant text-sm tracking-wide uppercase text-cream"
+                className="px-6 py-2.5 rounded-xl font-cormorant text-sm text-cream"
                 style={{ background: 'linear-gradient(135deg, #C9A961, #8A6E2F)' }}
               >
                 Дахин оролдох
@@ -179,7 +179,7 @@ export default function QpayModal({ orderId, amount, onPaid, onClose }) {
                     />
                   </div>
                   {!mobile && (
-                    <p className="font-cormorant text-sm text-ink/50 mt-3 text-center">
+                    <p className="font-cormorant text-sm text-ink/65 mt-3 text-center">
                       Банкны аппаа нээж QR кодыг уншуулна уу
                     </p>
                   )}
@@ -189,7 +189,7 @@ export default function QpayModal({ orderId, amount, onPaid, onClose }) {
               {/* Банк сонгох */}
               {invoice.urls?.length > 0 && (
                 <div>
-                  <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-3 text-center">
+                  <p className="font-cormorant text-xs text-ink/65 mb-3 text-center">
                     {mobile ? 'Банкаа сонгоно уу' : 'Эсвэл банкаа сонгоно уу'}
                   </p>
                   <div className="grid grid-cols-4 gap-2.5 max-h-56 overflow-y-auto pr-1">
@@ -207,7 +207,7 @@ export default function QpayModal({ orderId, amount, onPaid, onClose }) {
                         ) : (
                           <span className="w-8 h-8 flex items-center justify-center text-lg">🏦</span>
                         )}
-                        <span className="font-cormorant text-[10px] leading-tight text-ink/60 text-center line-clamp-2">
+                        <span className="font-cormorant text-[10px] leading-tight text-ink/75 text-center line-clamp-2">
                           {b.description || b.name}
                         </span>
                       </a>

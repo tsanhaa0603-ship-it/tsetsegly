@@ -1,10 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 const navLinks = [
   { label: 'Нүүр', to: '/' },
   { label: 'Бэлэн баглаа', to: '/ready' },
-  { label: 'Баглаа бүтээх', to: '/build' },
   { label: 'Тухай', to: '/about' },
   { label: 'Холбоо барих', to: '/contact' },
   { label: 'Миний календарь', to: '/account' },
@@ -12,68 +11,74 @@ const navLinks = [
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const location = useLocation()
+  const { pathname } = useLocation()
+  const current = (to) => ((to === '/' ? pathname === '/' : pathname.startsWith(to)) ? 'page' : undefined)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-cream/90 backdrop-blur-sm border-b border-gold-light/60">
-      <nav className="max-w-6xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
-        {/* Logo */}
-        <Link to="/" className="flex shrink-0 items-center gap-2.5 select-none">
-          <img
-            src="/logo.png"
-            alt="Tsetsegly"
-            className="w-9 h-9 rounded-full object-cover ring-1 ring-gold-mid/40 shadow-sm"
-            style={{ backgroundColor: '#17392B' }}
-          />
-          <span className="font-playfair italic text-2xl tracking-wide gold-text">Tsetsegly</span>
+    <header className="fixed top-0 left-0 right-0 z-50 bg-cream/95 backdrop-blur-sm border-b border-gold-light">
+      <nav aria-label="Үндсэн цэс" className="max-w-6xl mx-auto pl-6 pr-4 md:px-10 h-16 flex items-center justify-between">
+        <Link to="/" onClick={() => setMenuOpen(false)} className="flex shrink-0 items-center gap-2.5 select-none">
+          <img src="/logo.png" alt="" className="w-10 h-10 rounded-full object-cover bg-forest" />
+          <span className="font-playfair italic text-2xl gold-text">Tsetsegly</span>
         </Link>
 
-        {/* Desktop nav */}
-        <ul className="hidden lg:flex items-center gap-5 xl:gap-8">
-          {navLinks.map((link) => {
-            const active = location.pathname === link.to
-            return (
-              <li key={link.to}>
-                <Link
-                  to={link.to}
-                  className={`font-cormorant text-base tracking-wide xl:tracking-widest uppercase whitespace-nowrap transition-colors duration-200 ${
-                    active
-                      ? 'gold-text font-medium'
-                      : 'text-ink/60 hover:text-ink'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            )
-          })}
+        {/* Компьютер */}
+        <ul className="hidden lg:flex items-center gap-6 xl:gap-8">
+          {navLinks.map(({ label, to }) => (
+            <li key={to}>
+              <Link
+                to={to}
+                aria-current={current(to)}
+                className={`relative block py-2 font-cormorant text-lg whitespace-nowrap transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-1 after:h-px after:bg-gold-mid after:origin-left after:transition-transform after:duration-300 ${
+                  current(to) ? 'text-ink font-semibold' : 'text-ink/75 hover:text-ink after:scale-x-0 hover:after:scale-x-100'
+                }`}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link to="/build" aria-current={current('/build')} className="btn btn-gold btn-sm whitespace-nowrap">Баглаа бүтээх</Link>
+          </li>
         </ul>
 
-        {/* Mobile hamburger */}
+        {/* Утас */}
         <button
-          className="lg:hidden flex flex-col gap-1.5 p-2"
+          type="button"
+          className="lg:hidden w-12 h-12 flex flex-col items-center justify-center gap-1.5 rounded-xl active:bg-gold-light/60 transition-colors"
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Цэс нээх"
+          aria-label={menuOpen ? 'Цэс хаах' : 'Цэс нээх'}
+          aria-expanded={menuOpen}
         >
-          <span className={`block w-6 h-px bg-ink transition-all duration-300 ${menuOpen ? 'rotate-45 translate-y-2' : ''}`} />
-          <span className={`block w-6 h-px bg-ink transition-all duration-300 ${menuOpen ? 'opacity-0' : ''}`} />
-          <span className={`block w-6 h-px bg-ink transition-all duration-300 ${menuOpen ? '-rotate-45 -translate-y-2' : ''}`} />
+          <span className={`block w-6 h-0.5 bg-ink transition-transform duration-300 ${menuOpen ? 'rotate-45 translate-y-2' : ''}`} />
+          <span className={`block w-6 h-0.5 bg-ink transition-opacity duration-300 ${menuOpen ? 'opacity-0' : ''}`} />
+          <span className={`block w-6 h-0.5 bg-ink transition-transform duration-300 ${menuOpen ? '-rotate-45 -translate-y-2' : ''}`} />
         </button>
       </nav>
 
-      {/* Mobile menu */}
       {menuOpen && (
-        <div className="lg:hidden bg-cream border-t border-gold-light/60 px-6 py-6 flex flex-col gap-5">
-          {navLinks.map((link) => (
+        <div className="menu-in lg:hidden bg-cream border-t border-gold-light px-6 pt-2 pb-6 shadow-xl shadow-ink/10">
+          {navLinks.map(({ label, to }) => (
             <Link
-              key={link.to}
-              to={link.to}
+              key={to}
+              to={to}
               onClick={() => setMenuOpen(false)}
-              className="font-cormorant text-lg tracking-widest uppercase text-ink/70 hover:text-ink transition-colors"
+              aria-current={current(to)}
+              className={`flex items-center min-h-[52px] border-b border-gold-light font-cormorant text-xl active:bg-gold-light/50 transition-colors ${
+                current(to) ? 'text-gold-dark font-semibold' : 'text-ink'
+              }`}
             >
-              {link.label}
+              {label}
             </Link>
           ))}
+          <Link to="/build" onClick={() => setMenuOpen(false)} className="btn btn-gold w-full mt-5">Баглаа бүтээх</Link>
         </div>
       )}
     </header>

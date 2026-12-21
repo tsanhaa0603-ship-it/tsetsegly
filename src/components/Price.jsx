@@ -12,7 +12,7 @@ export default function Price({ value, className = '', style, oldClassName = '',
   }
   return (
     <span className="inline-flex items-baseline gap-1.5 flex-wrap">
-      <span className={`line-through text-ink/35 font-normal ${oldClassName}`} style={{ fontSize: '0.8em' }}>
+      <span className={`line-through text-ink/65 font-normal ${oldClassName}`} style={{ fontSize: '0.8em' }}>
         {prefix}{fmt(value)}
       </span>
       <span className={className} style={{ ...style, color: '#B4383F' }}>{prefix}{fmt(salePrice(value))}</span>

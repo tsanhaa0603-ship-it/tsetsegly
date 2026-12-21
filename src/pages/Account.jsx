@@ -9,8 +9,8 @@ import { ubToday } from '../lib/promo'
 import { getStatus } from '../lib/orderStatus'
 
 const inputCls =
-  'w-full rounded-xl border border-gold-light/80 px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 bg-white/60 focus:outline-none focus:border-gold-mid'
-const labelCls = 'font-cormorant text-sm text-ink/60 mb-1 block'
+  'w-full rounded-xl border border-gold-light/80 px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/50 bg-white/60 focus:outline-none focus:border-gold-mid'
+const labelCls = 'font-cormorant text-sm text-ink/75 mb-1 block'
 const cardCls = 'rounded-2xl border border-gold-light/80 bg-white/40 px-5 py-5'
 const fmt = (n) => '₮' + Number(n || 0).toLocaleString('mn-MN')
 
@@ -18,8 +18,7 @@ function GoldButton({ children, className = '', ...props }) {
   return (
     <button
       {...props}
-      className={`relative px-8 py-3 font-cormorant text-base tracking-widest uppercase text-ink font-medium rounded-sm disabled:opacity-60 ${className}`}
-      style={{ background: 'linear-gradient(135deg, #F4EBD3, #C9A961, #8A6E2F)' }}
+      className={`btn btn-gold ${className}`}
     >
       {children}
     </button>
@@ -64,7 +63,7 @@ function AuthForms({ onDone }) {
           <button
             key={m}
             onClick={() => { setMode(m); setErr('') }}
-            className={`flex-1 pb-3 font-cormorant tracking-widest uppercase text-sm ${mode === m ? 'text-ink border-b-2 border-gold-mid' : 'text-ink/40'}`}
+            className={`flex-1 pb-3 font-cormorant text-sm ${mode === m ? 'text-ink border-b-2 border-gold-mid' : 'text-ink/65'}`}
           >
             {l}
           </button>
@@ -98,7 +97,7 @@ function AuthForms({ onDone }) {
               <input type="checkbox" checked={f.marketingConsent} onChange={(e) => set('marketingConsent', e.target.checked)} className="mt-1 accent-[#C9A961]" />
               <span className="font-cormorant text-base text-ink/70">
                 Баярын сануулга, хямдралын саналыг SMS-ээр авахыг зөвшөөрч байна
-                <span className="block text-sm text-ink/40">Хэзээ ч тохиргооноосоо унтрааж болно. <Link to="/privacy" className="underline">Нууцлалын бодлого</Link></span>
+                <span className="block text-sm text-ink/65">Хэзээ ч тохиргооноосоо унтрааж болно. <Link to="/privacy" className="underline">Нууцлалын бодлого</Link></span>
               </span>
             </label>
           </>
@@ -108,7 +107,7 @@ function AuthForms({ onDone }) {
           {busy ? 'Түр хүлээнэ үү…' : mode === 'register' ? 'Бүртгүүлэх' : 'Нэвтрэх'}
         </GoldButton>
         {mode === 'login' && (
-          <p className="font-cormorant text-sm text-ink/45 text-center">
+          <p className="font-cormorant text-sm text-ink/65 text-center">
             Нууц үгээ мартсан бол <Link to="/contact" className="underline">бидэнтэй холбогдоорой</Link>.
           </p>
         )}
@@ -141,7 +140,7 @@ function MonthCalendar({ occasions, today, onPickDay }) {
       </div>
       <div className="grid grid-cols-7 gap-1 text-center">
         {['Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя', 'Ня'].map((d) => (
-          <div key={d} className="font-cormorant text-xs uppercase tracking-widest text-ink/35 pb-1">{d}</div>
+          <div key={d} className="font-cormorant text-xs text-ink/65 pb-1">{d}</div>
         ))}
         {cells.map((d, i) => {
           if (!d) return <div key={`e${i}`} />
@@ -165,7 +164,7 @@ function MonthCalendar({ occasions, today, onPickDay }) {
           )
         })}
       </div>
-      <p className="font-cormorant text-xs text-ink/40 mt-3">Өдөр дээр дарж баяр нэмнэ үү</p>
+      <p className="font-cormorant text-xs text-ink/65 mt-3">Өдөр дээр дарж баяр нэмнэ үү</p>
     </div>
   )
 }
@@ -204,11 +203,11 @@ function OccasionForm({ initial, onSave, onCancel }) {
 
   return (
     <form onSubmit={submit} className={`${cardCls} flex flex-col gap-4`}>
-      <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40">{initial._id ? 'Баяр засах' : 'Шинэ баяр нэмэх'}</p>
+      <p className="font-cormorant text-xs text-ink/65">{initial._id ? 'Баяр засах' : 'Шинэ баяр нэмэх'}</p>
       <div className="flex flex-wrap gap-2">
         {OCCASION_TYPES.map((t) => (
           <button key={t.id} type="button" onClick={() => pickType(t.id)}
-            className={`px-3 py-1.5 rounded-full border font-cormorant text-sm ${f.type === t.id ? 'border-gold-mid bg-gold-light/50 text-ink' : 'border-gold-light/80 text-ink/60'}`}>
+            className={`px-3 py-1.5 rounded-full border font-cormorant text-sm ${f.type === t.id ? 'border-gold-mid bg-gold-light/50 text-ink' : 'border-gold-light/80 text-ink/75'}`}>
             {t.emoji} {t.label}
           </button>
         ))}
@@ -253,7 +252,7 @@ function OccasionForm({ initial, onSave, onCancel }) {
       </div>
       {err && <p className="font-cormorant text-base text-red-500">⚠ {err}</p>}
       <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={onCancel} className="font-cormorant text-sm tracking-widest uppercase text-ink/40">Болих</button>
+        <button type="button" onClick={onCancel} className="btn-quiet">Болих</button>
         <GoldButton type="submit" disabled={busy}>{busy ? 'Хадгалж байна…' : 'Хадгалах'}</GoldButton>
       </div>
     </form>
@@ -307,7 +306,7 @@ function Dashboard({ me, setMe, onLogout }) {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
         <p className="font-cormorant text-lg text-ink/70">Сайн байна уу, <span className="text-gold-dark font-medium">{me.name || me.phone}</span></p>
-        <button onClick={onLogout} className="font-cormorant text-sm tracking-widest uppercase text-ink/40 hover:text-ink/70">Гарах</button>
+        <button onClick={onLogout} className="btn-quiet">Гарах</button>
       </div>
 
       {!me.marketingConsent && (
@@ -324,10 +323,10 @@ function Dashboard({ me, setMe, onLogout }) {
           <div>
             <p className="font-cormorant text-base" style={{ color: '#8E2A35' }}>🎁 {c.occasionTitle} — {shortDate(c.occasionDate)}</p>
             <p className="font-playfair text-xl" style={{ color: '#B4383F' }}>{c.percent}% хямдрал · <span className="font-mono">{c.code}</span></p>
-            <p className="font-cormorant text-xs text-ink/45">{shortDate(c.occasionDate)} хүртэл хүчинтэй, нэг удаа</p>
+            <p className="font-cormorant text-xs text-ink/65">{shortDate(c.occasionDate)} хүртэл хүчинтэй, нэг удаа</p>
           </div>
-          <Link to={c.suggestedBouquet ? `/r/${c.code}` : '/build'} className="font-cormorant text-sm tracking-widest uppercase text-gold-dark underline">
-            Захиалах →
+          <Link to={c.suggestedBouquet ? `/r/${c.code}` : '/build'} className="font-cormorant text-sm text-gold-dark underline">
+            Захиалах
           </Link>
         </div>
       ))}
@@ -344,10 +343,10 @@ function Dashboard({ me, setMe, onLogout }) {
         <MonthCalendar occasions={occasions} today={today} onPickDay={pickDay} />
 
         <div className={cardCls}>
-          <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-3">Ойрын баярууд</p>
-          {loading && <p className="font-cormorant text-ink/40">Ачаалж байна…</p>}
+          <p className="font-cormorant text-xs text-ink/65 mb-3">Ойрын баярууд</p>
+          {loading && <p className="font-cormorant text-ink/65">Ачаалж байна…</p>}
           {!loading && !upcoming.length && (
-            <p className="font-cormorant text-base text-ink/50">
+            <p className="font-cormorant text-base text-ink/65">
               Одоогоор баяр алга. Төрсөн өдөр, ойн баяраа нэмбэл бид 7 хоногийн өмнө сануулна.
             </p>
           )}
@@ -359,9 +358,9 @@ function Dashboard({ me, setMe, onLogout }) {
                   <div className="min-w-0">
                     <p className="font-cormorant text-base text-ink">
                       {findOccasionType(o.type)?.emoji} {occasionLabel(o)}
-                      {o.recipientName && o.relation && <span className="text-ink/45"> · {o.recipientName}</span>}
+                      {o.recipientName && o.relation && <span className="text-ink/65"> · {o.recipientName}</span>}
                     </p>
-                    <p className="font-cormorant text-sm text-ink/50">
+                    <p className="font-cormorant text-sm text-ink/65">
                       {shortDate(o.nextDate)} · {n === 0 ? 'өнөөдөр' : `${n} хоногийн дараа`}
                       {!o.remind && ' · сануулахгүй'}
                       {o.source === 'order' && ' · захиалгаас'}
@@ -369,7 +368,7 @@ function Dashboard({ me, setMe, onLogout }) {
                   </div>
                   <div className="flex gap-3 shrink-0 font-cormorant text-sm">
                     <button onClick={() => edit(o)} className="text-gold-dark">Засах</button>
-                    <button onClick={() => remove(o)} className="text-ink/35 hover:text-red-500">Устгах</button>
+                    <button onClick={() => remove(o)} className="text-ink/65 hover:text-red-500">Устгах</button>
                   </div>
                 </li>
               )
@@ -379,8 +378,8 @@ function Dashboard({ me, setMe, onLogout }) {
       </div>
 
       <div className={cardCls}>
-        <p className="font-cormorant tracking-widest text-xs uppercase text-ink/40 mb-3">Миний захиалгууд</p>
-        {!orders.length && <p className="font-cormorant text-base text-ink/50">Нэвтэрсэн үедээ хийсэн захиалга энд харагдана.</p>}
+        <p className="font-cormorant text-xs text-ink/65 mb-3">Миний захиалгууд</p>
+        {!orders.length && <p className="font-cormorant text-base text-ink/65">Нэвтэрсэн үедээ хийсэн захиалга энд харагдана.</p>}
         <ul className="flex flex-col divide-y divide-gold-light/60">
           {orders.map((o) => (
             <li key={o._id} className="py-3 flex items-center justify-between gap-3 font-cormorant">
@@ -388,7 +387,7 @@ function Dashboard({ me, setMe, onLogout }) {
                 <p className="text-base text-ink truncate">
                   {(o.flowers || []).map((f) => `${f.name}${f.qty > 1 ? ` ×${f.qty}` : ''}`).join(', ') || 'Баглаа'}
                 </p>
-                <p className="text-sm text-ink/50">
+                <p className="text-sm text-ink/65">
                   {new Date(o.createdAt).toLocaleDateString('mn-MN')}
                   {o.delivery?.recipientName && ` · ${o.delivery.recipientName}-д`}
                   {o.occasion?.type && ` · ${findOccasionType(o.occasion.type)?.label}`}
@@ -396,7 +395,7 @@ function Dashboard({ me, setMe, onLogout }) {
               </div>
               <div className="text-right shrink-0">
                 <p className="text-base text-ink">{fmt(o.totalPrice)}</p>
-                <p className="text-xs text-ink/45">{getStatus(o.status).label}</p>
+                <p className="text-xs text-ink/65">{getStatus(o.status).label}</p>
               </div>
             </li>
           ))}
@@ -428,12 +427,11 @@ export default function Account() {
     <div className="min-h-screen bg-cream pt-24 pb-20 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-10">
-          <p className="font-cormorant tracking-[0.4em] text-xs uppercase text-gold-dark/60 mb-2">Tsetsegly</p>
           <h1 className="font-playfair italic text-4xl md:text-5xl text-ink">Миний календарь</h1>
           <div className="w-16 h-px mx-auto mt-4" style={{ background: 'linear-gradient(90deg, transparent, #C9A961, transparent)' }} />
         </div>
         {checking ? (
-          <p className="text-center font-cormorant text-ink/40">Ачаалж байна…</p>
+          <p className="text-center font-cormorant text-ink/65">Ачаалж байна…</p>
         ) : me ? (
           <Dashboard me={me} setMe={setMe} onLogout={() => { logoutCustomer(); setMe(null) }} />
         ) : (

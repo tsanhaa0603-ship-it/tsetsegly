@@ -23,7 +23,7 @@ function Section({ icon, title, hint, children }) {
         <span className="text-2xl leading-none">{icon}</span>
         <div>
           <h3 className="font-playfair italic text-xl text-ink leading-tight">{title}</h3>
-          {hint && <p className="font-cormorant text-sm text-ink/45 mt-0.5">{hint}</p>}
+          {hint && <p className="font-cormorant text-sm text-ink/65 mt-0.5">{hint}</p>}
         </div>
       </div>
       {children}
@@ -81,7 +81,7 @@ export default function Step3Ribbon({
     <div>
       <div className="mb-6">
         <h2 className="font-playfair italic text-2xl text-ink">Туузаа болон захидал</h2>
-        <p className="font-cormorant text-ink/50 mt-0.5">
+        <p className="font-cormorant text-ink/65 mt-0.5">
           Баглаагаа гоёж, хүлээн авагчид зориулсан дижитал бэлэг нэмээрэй
         </p>
       </div>
@@ -119,7 +119,7 @@ export default function Step3Ribbon({
                       </div>
                     )}
                   </div>
-                  <span className={`font-cormorant text-xs transition-colors ${active ? 'text-gold-dark font-medium' : 'text-ink/50'}`}>
+                  <span className={`font-cormorant text-xs transition-colors ${active ? 'text-gold-dark font-medium' : 'text-ink/65'}`}>
                     {r.name}
                   </span>
                 </button>
@@ -133,19 +133,19 @@ export default function Step3Ribbon({
           <div className="flex flex-col gap-4">
             {/* Recipient name */}
             <div>
-              <label className="font-cormorant text-sm text-ink/60 mb-1 block">Хүлээн авагчийн нэр</label>
+              <label className="font-cormorant text-sm text-ink/75 mb-1 block">Хүлээн авагчийн нэр</label>
               <input
                 type="text"
                 value={gift.recipientName || ''}
                 onChange={(e) => set('recipientName', e.target.value)}
                 placeholder="Жишээ: Сараа"
-                className="w-full rounded-xl border border-gold-light/80 bg-white/60 px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 focus:outline-none focus:border-gold-mid transition-colors"
+                className="w-full rounded-xl border border-gold-light/80 bg-white/60 px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/50 focus:outline-none focus:border-gold-mid transition-colors"
               />
             </div>
 
             {/* Letter text */}
             <div>
-              <label className="font-cormorant text-sm text-ink/60 mb-1 block">Захидлын текст</label>
+              <label className="font-cormorant text-sm text-ink/75 mb-1 block">Захидлын текст</label>
               <div className="relative">
                 <textarea
                   value={gift.letterText || ''}
@@ -153,9 +153,9 @@ export default function Step3Ribbon({
                   maxLength={600}
                   rows={5}
                   placeholder={'Зүрх сэтгэлээсээ хэдэн үг бичээрэй...\n\nЭнэ захидал таны бэлгийн хуудсан дээр гоё фонтоор харагдана.'}
-                  className="w-full rounded-xl border border-gold-light/80 bg-white/60 px-4 py-3 font-cormorant text-base text-ink placeholder-ink/30 focus:outline-none focus:border-gold-mid resize-none transition-colors"
+                  className="w-full rounded-xl border border-gold-light/80 bg-white/60 px-4 py-3 font-cormorant text-base text-ink placeholder-ink/50 focus:outline-none focus:border-gold-mid resize-none transition-colors"
                 />
-                <span className="absolute bottom-2.5 right-3 font-cormorant text-xs text-ink/30">
+                <span className="absolute bottom-2.5 right-3 font-cormorant text-xs text-ink/65">
                   {(gift.letterText || '').length}/600
                 </span>
               </div>
@@ -163,7 +163,7 @@ export default function Step3Ribbon({
 
             {/* Font picker */}
             <div>
-              <label className="font-cormorant text-sm text-ink/60 mb-2 block">Захидлын фонт</label>
+              <label className="font-cormorant text-sm text-ink/75 mb-2 block">Захидлын фонт</label>
               <div className="grid grid-cols-3 gap-2">
                 {LETTER_FONTS.map((f) => {
                   const active = (gift.letterFont || 'elegant') === f.id
@@ -178,7 +178,7 @@ export default function Step3Ribbon({
                       }`}
                     >
                       <span className="text-2xl text-ink leading-none" style={f.style}>{f.preview}</span>
-                      <span className={`font-cormorant text-xs ${active ? 'text-gold-dark font-medium' : 'text-ink/50'}`}>
+                      <span className={`font-cormorant text-xs ${active ? 'text-gold-dark font-medium' : 'text-ink/65'}`}>
                         {f.label}
                       </span>
                     </button>
@@ -196,14 +196,14 @@ export default function Step3Ribbon({
             value={gift.musicUrl || ''}
             onChange={(e) => set('musicUrl', e.target.value)}
             placeholder="Spotify эсвэл YouTube линк буулгана уу"
-            className="w-full rounded-xl border border-gold-light/80 bg-white/60 px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 focus:outline-none focus:border-gold-mid transition-colors"
+            className="w-full rounded-xl border border-gold-light/80 bg-white/60 px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/50 focus:outline-none focus:border-gold-mid transition-colors"
           />
 
           {gift.musicUrl && (
             media ? (
               <div className="mt-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xs px-2 py-0.5 rounded-full font-cormorant tracking-wide"
+                  <span className="text-xs px-2 py-0.5 rounded-full font-cormorant"
                     style={{ background: 'rgba(201,169,97,0.15)', color: '#8A6E2F' }}>
                     {media.provider === 'spotify' ? '♫ Spotify' : '▶ YouTube'} холбогдлоо
                   </span>
@@ -219,7 +219,7 @@ export default function Step3Ribbon({
                 />
               </div>
             ) : (
-              <p className="font-cormorant text-sm text-red-400/80 mt-2">
+              <p className="font-cormorant text-sm text-red-700/80 mt-2">
                 Линк танигдсангүй. Spotify эсвэл YouTube-ийн зөв линк оруулна уу.
               </p>
             )
@@ -245,16 +245,16 @@ export default function Step3Ribbon({
             {photos.length < MAX_PHOTOS && (
               <label className={`w-20 h-20 rounded-xl border-2 border-dashed border-gold-mid/40 flex flex-col items-center justify-center cursor-pointer hover:border-gold-mid/70 hover:bg-gold-light/20 transition-colors ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
                 <span className="text-2xl text-gold-mid leading-none">{uploading ? '…' : '+'}</span>
-                <span className="font-cormorant text-[10px] text-ink/40 mt-1">
+                <span className="font-cormorant text-[10px] text-ink/65 mt-1">
                   {uploading ? 'Ачааллаж...' : 'Зураг нэмэх'}
                 </span>
                 <input type="file" accept="image/*" multiple className="hidden" onChange={handlePhotos} />
               </label>
             )}
           </div>
-          {photoError && <p className="font-cormorant text-sm text-red-400/80 mt-2">{photoError}</p>}
+          {photoError && <p className="font-cormorant text-sm text-red-700/80 mt-2">{photoError}</p>}
           {photos.length > 0 && (
-            <p className="font-cormorant text-xs text-ink/35 mt-2">{photos.length}/{MAX_PHOTOS} зураг</p>
+            <p className="font-cormorant text-xs text-ink/65 mt-2">{photos.length}/{MAX_PHOTOS} зураг</p>
           )}
         </Section>
 
@@ -267,16 +267,16 @@ export default function Step3Ribbon({
               maxLength={200}
               rows={3}
               placeholder="Хайртай нэгэндээ мэндчилгээ бич..."
-              className="w-full rounded-xl border border-gold-light/80 bg-white/60 px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/30 focus:outline-none focus:border-gold-mid resize-none transition-colors"
+              className="w-full rounded-xl border border-gold-light/80 bg-white/60 px-4 py-2.5 font-cormorant text-base text-ink placeholder-ink/50 focus:outline-none focus:border-gold-mid resize-none transition-colors"
             />
-            <span className="absolute bottom-2.5 right-3 font-cormorant text-xs text-ink/30">
+            <span className="absolute bottom-2.5 right-3 font-cormorant text-xs text-ink/65">
               {(gift.nfcText || '').length}/200
             </span>
           </div>
         </Section>
       </div>
 
-      <WizardNav onNext={onNext} onPrev={onPrev} nextDisabled={!selectedRibbon} nextLabel="Хүргэлт →" />
+      <WizardNav onNext={onNext} onPrev={onPrev} nextDisabled={!selectedRibbon} nextLabel="Хүргэлт" />
     </div>
   )
 }

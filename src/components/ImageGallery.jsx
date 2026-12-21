@@ -63,28 +63,16 @@ export default function ImageGallery({ images, alt, className = '' }) {
               type="button"
               aria-label="Өмнөх зураг"
               onClick={() => go(index - 1)}
-              className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full items-center justify-center text-ink/80 hover:text-ink transition"
+              className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full items-center justify-center text-xl text-ink hover:text-gold-dark active:scale-95 transition"
               style={{ background: 'rgba(250,247,242,0.85)' }}
             >‹</button>
             <button
               type="button"
               aria-label="Дараагийн зураг"
               onClick={() => go(index + 1)}
-              className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full items-center justify-center text-ink/80 hover:text-ink transition"
+              className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full items-center justify-center text-xl text-ink hover:text-gold-dark active:scale-95 transition"
               style={{ background: 'rgba(250,247,242,0.85)' }}
             >›</button>
-            <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">
-              {images.map((src, i) => (
-                <button
-                  key={src}
-                  type="button"
-                  aria-label={isVideo(src) ? 'Бичлэг' : `Зураг ${i + 1}`}
-                  onClick={() => go(i)}
-                  className="h-1.5 rounded-full transition-all"
-                  style={{ width: i === index ? 18 : 6, background: i === index ? '#C9A961' : 'rgba(250,247,242,0.8)' }}
-                />
-              ))}
-            </div>
           </>
         )}
       </div>

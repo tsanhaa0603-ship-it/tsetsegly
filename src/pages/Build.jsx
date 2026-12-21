@@ -151,23 +151,14 @@ export default function Build() {
     <div className="min-h-screen bg-cream pt-24 pb-20 px-4">
       <div className={`mx-auto ${showPreview ? 'max-w-6xl' : 'max-w-3xl'}`}>
         {/* Page title */}
-        <div className="text-center mb-10">
-          <p className="font-cormorant tracking-[0.4em] text-xs uppercase text-gold-dark/60 mb-2">
-            Өөрийн гараар
-          </p>
-          <h1 className="font-playfair italic text-4xl md:text-5xl text-ink">
-            Баглаа бүтээх
-          </h1>
-          <div
-            className="w-16 h-px mx-auto mt-4"
-            style={{ background: 'linear-gradient(90deg, transparent, #C9A961, transparent)' }}
-          />
-        </div>
+        <h1 className="font-playfair italic text-[2.5rem] leading-tight md:text-5xl text-ink text-center mb-8">
+          Баглаа бүтээх
+        </h1>
 
         <PromoBanner className="mb-8" />
 
         {/* Step indicator */}
-        <StepIndicator current={step} total={TOTAL_STEPS} />
+        <StepIndicator current={step} total={TOTAL_STEPS} onStep={setStep} firstStep={ready ? 3 : 1} />
 
         {/* Step content */}
         <div className="mt-8">
