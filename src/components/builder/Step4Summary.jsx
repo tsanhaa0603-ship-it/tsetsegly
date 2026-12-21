@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { DEFAULT_WRAPPINGS as WRAPPINGS } from '../../lib/wrappings'
 import { RIBBONS } from './Step3Ribbon'
 import { SHAPES, ShapeSVG } from './BouquetShapes'
+import { PreviewCard } from './PreviewDock'
 import { saveGift, giftUrl } from '../../lib/giftStore'
 import { findWrapType } from '../../lib/wrapTypes'
 import { PROMO, isPromoActive, discountOf } from '../../lib/promo'
@@ -293,6 +294,10 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
         <h2 className="font-playfair italic text-2xl text-ink">Захиалгын хураангуй</h2>
         <p className="font-cormorant text-ink/50 mt-0.5">Дэлгэрэнгүйг шалгаад захиалга өгнө үү</p>
       </div>
+
+      {!ready && (
+        <PreviewCard order={order} catalog={catalog} wrappings={wrapList} className="max-w-xs mx-auto mb-6" />
+      )}
 
       {/* Summary card */}
       <div className="rounded-2xl border border-gold-light/80 overflow-hidden mb-6"

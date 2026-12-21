@@ -109,8 +109,8 @@ export default function Step1Flowers({ catalog: fullCatalog, selected, onChange,
             {active.hint && <span className="font-cormorant text-base text-ink/40">— {active.hint}</span>}
           </div>
 
-          {/* Grid: mobile 2, tablet 3, desktop 4 */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {/* Grid: mobile 2, бусад 3 (хажууд нь баглааны харагдац) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             {active.colors.map((c) => {
               const vKey = variantKey(active.key, c.key)
               const qty = selected[vKey] || 0
