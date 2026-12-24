@@ -25,14 +25,14 @@ export function webhookSecret() {
   return crypto.createHash('sha256').update(`tg:${base}`).digest('hex').slice(0, 48)
 }
 
-export async function tg(method, body) {
+export async function tg(method, body, timeoutMs = TIMEOUT_MS) {
   const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim()
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN тохируулаагүй байна')
   const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   })
   const data = await res.json().catch(() => ({}))
   if (!data.ok) throw new Error(`Telegram ${method}: ${data.description || res.status}`)
@@ -51,6 +51,10 @@ export const sendMessage = (chat_id, html, extra = {}) =>
 
 export const sendPhoto = (chat_id, photo, html, extra = {}) =>
   tg('sendPhoto', { chat_id, photo, caption: fitCaption(html), parse_mode: 'HTML', ...extra })
+
+/* 2–10 зургийг нэг цомгоор (товч дэмждэггүй) */
+export const sendAlbum = (chat_id, urls) =>
+  tg('sendMediaGroup', { chat_id, media: urls.map((media) => ({ type: 'photo', media })) }, 30000)
 
 export const editCaption = (chat_id, message_id, html, extra = {}) =>
   tg('editMessageCaption', { chat_id, message_id, caption: fitCaption(html), parse_mode: 'HTML', ...extra })

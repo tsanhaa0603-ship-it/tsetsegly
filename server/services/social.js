@@ -27,7 +27,14 @@ import {
   summarizeWeek,
 } from './contentBrain.js'
 import { higgsfieldConfigured, generateImage, checkImage } from './higgsfield.js'
-import { publishFacebook, publishInstagram, replyComment, postStats } from './metaPublish.js'
+import {
+  publishFacebook,
+  publishInstagram,
+  publishFacebookCarousel,
+  publishInstagramCarousel,
+  replyComment,
+  postStats,
+} from './metaPublish.js'
 import {
   tg,
   esc,
@@ -35,6 +42,7 @@ import {
   isAllowedChat,
   sendMessage,
   sendPhoto,
+  sendAlbum,
   editCaption,
   answerCallback,
   broadcastText,
@@ -96,12 +104,15 @@ async function makeImage(prompt, maxWaitMs) {
 
 /* ───────── Telegram ноорог ───────── */
 
-const KEYBOARD = (id) => ({
+/* Carousel-ийн товчтой ноорог нь цомгийн доорх текст мессеж байдаг */
+const isCarousel = (post) => (post.images || []).length > 1
+
+const KEYBOARD = (id, carousel = false) => ({
   inline_keyboard: [
     [{ text: '✅ Нийтлэх (FB + IG)', callback_data: `pub:${id}` }],
     [
       { text: '✍️ Дахин бичих', callback_data: `cap:${id}` },
-      { text: '🖼 Шинэ зураг', callback_data: `img:${id}` },
+      ...(carousel ? [] : [{ text: '🖼 Шинэ зураг', callback_data: `img:${id}` }]),
     ],
     [{ text: '❌ Алгасах', callback_data: `skip:${id}` }],
   ],
@@ -121,9 +132,11 @@ async function sendDraft(post) {
   const [first] = chatIds()
   if (!first) throw new Error('TELEGRAM_CHAT_ID тохируулаагүй байна')
   const html = draftHtml(post)
-  const msg = post.imageUrl
+  const carousel = isCarousel(post)
+  if (carousel) await sendAlbum(first, post.images)
+  const msg = post.imageUrl && !carousel
     ? await sendPhoto(first, post.imageUrl, html, { reply_markup: KEYBOARD(post._id) })
-    : await sendMessage(first, html, { reply_markup: KEYBOARD(post._id) })
+    : await sendMessage(first, html, { reply_markup: KEYBOARD(post._id, carousel) })
   post.tgChatId = String(first)
   post.tgMessageId = msg.message_id
   post.status = 'draft'
@@ -133,7 +146,7 @@ async function sendDraft(post) {
 async function refreshDraft(post) {
   if (!post.tgMessageId) return sendDraft(post)
   const html = draftHtml(post)
-  if (post.imageUrl) {
+  if (post.imageUrl && !isCarousel(post)) {
     await editCaption(post.tgChatId, post.tgMessageId, html, { reply_markup: KEYBOARD(post._id) })
   } else {
     await tg('editMessageText', {
@@ -141,7 +154,7 @@ async function refreshDraft(post) {
       message_id: post.tgMessageId,
       text: html,
       parse_mode: 'HTML',
-      reply_markup: KEYBOARD(post._id),
+      reply_markup: KEYBOARD(post._id, isCarousel(post)),
     })
   }
 }
@@ -150,7 +163,7 @@ async function refreshDraft(post) {
 async function closeDraft(post, footer) {
   if (!post.tgMessageId) return broadcastText(footer)
   const html = `${esc(post.caption).slice(0, 700)}\n\n${footer}`
-  const fn = post.imageUrl ? editCaption : (c, m, h, x) =>
+  const fn = post.imageUrl && !isCarousel(post) ? editCaption : (c, m, h, x) =>
     tg('editMessageText', { chat_id: c, message_id: m, text: h, parse_mode: 'HTML', ...x })
   await fn(post.tgChatId, post.tgMessageId, html, { reply_markup: { inline_keyboard: [] } }).catch((e) =>
     console.error('closeDraft:', e.message)
@@ -181,10 +194,19 @@ export async function createDraft({ topic, imageHint = '', maxWaitMs = 40000 } =
   return post
 }
 
+/* Бэлэн зураг, caption-тай carousel ноорог */
+export async function createCarouselDraft({ title, caption, images }) {
+  const urls = images.map(absUrl)
+  const post = await Post.create({ topic: title, caption, imageUrl: urls[0], images: urls, status: 'generating' })
+  await sendDraft(post)
+  return post
+}
+
 /* Өдрийн cron: төлөвлөгөөнд тухайн өдрийн пост байвал түүгээр, үгүй бол ердийн сэдвээр */
 export async function createDailyDraft({ maxWaitMs = 40000, date = new Date() } = {}) {
   const plan = planFor(date)
   if (!plan) return createDraft({ maxWaitMs })
+  if (plan.images?.length > 1) return createCarouselDraft(plan)
   const { topic, imageHint } = parsePostInput(plan.text)
   return createDraft({ topic, imageHint, maxWaitMs })
 }
@@ -232,12 +254,16 @@ export async function publishPost(post) {
 
   const errors = []
   try {
-    post.fbPostId = await publishFacebook(post.imageUrl, post.caption)
+    post.fbPostId = isCarousel(post)
+      ? await publishFacebookCarousel(post.images, post.caption)
+      : await publishFacebook(post.imageUrl, post.caption)
   } catch (e) {
     errors.push(`Facebook: ${e.message}`)
   }
   try {
-    post.igMediaId = await publishInstagram(post.imageUrl, post.caption)
+    post.igMediaId = isCarousel(post)
+      ? await publishInstagramCarousel(post.images, post.caption)
+      : await publishInstagram(post.imageUrl, post.caption)
   } catch (e) {
     errors.push(`Instagram: ${e.message}`)
   }
@@ -289,6 +315,10 @@ async function handleCallback(cb) {
 }
 
 async function regenerateImage(post, chatId) {
+  if (isCarousel(post)) {
+    await sendMessage(chatId, 'Олон зурагтай постын зургийг эндээс солих боломжгүй. Текстийг нь засаж болно.')
+    return
+  }
   const img = await makeImage(post.imagePrompt, 50000)
   if (!img.url) {
     await sendMessage(chatId, 'Зураг хугацаандаа бэлэн болсонгүй. Дахин 🖼 дарж үзээрэй.')
@@ -342,7 +372,10 @@ async function handleMessage(msg) {
     const post = await Post.findOne({ tgMessageId: replyTo, tgChatId: String(chatId), status: 'draft' })
     if (post) {
       const { topic: rest, imageHint } = parsePostInput(text)
-      if (imageHint) {
+      if (imageHint && isCarousel(post)) {
+        await regenerateImage(post, chatId)
+        if (!rest) return
+      } else if (imageHint) {
         await sendMessage(chatId, '🎨 Шинэ зураг үүсгэж байна (~1 мин)…')
         post.imagePrompt = await writeImagePrompt(imageHint)
         await post.save()

@@ -29,7 +29,7 @@ const todayUB = () =>
   new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Ulaanbaatar', weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
 
 const BRAND = `Tsetsegly — Улаанбаатар дахь premium, захиалгат цэцгийн онлайн брэнд (${SITE}).
-Өнгө төрх: тансаг, дулаан, эелдэг. Брэндийн өнгө: цөцгий-зааны соёо (#FAF7F2), эртний алт (#C9A961).
+Өнгө төрх: тансаг, дулаан, эелдэг. Брэндийн гол өнгө: гүн ногоон (#22352A, #4B6B57). Дэмжих өнгө: цөцгий-зааны соёо (#FAF7F2), эртний алт (#C9A961).
 Онцлог: баглаа бүрт NFC бэлгийн карт. Хүргэлт: хотын дотор 10,000₮, 150,000₮-өөс дээш үнэгүй. Төлбөр QPay-ээр сайт дээр.`
 
 /* Claude-ийн хариунаас JSON-г салгаж авна */
@@ -41,7 +41,7 @@ export function parseJson(raw) {
 
 export const DEFAULT_IMAGE_PROMPT =
   'Luxury fresh flower bouquet wrapped in cream paper with an antique gold ribbon, soft natural window light, ' +
-  'ivory and warm gold tones, elegant minimal studio background, realistic product photography, no text, no logo, no people'
+  'deep forest green (#22352A) studio background, ivory and warm gold accents, elegant and minimal, realistic product photography, no text, no logo, no people'
 
 /* Claude-ийн хариунаас caption, imagePrompt-ыг уян хатан салгана:
    1) ===CAPTION=== / ===IMAGE=== тэмдэглэгээ, 2) JSON (```json ... ``` эсвэл тасарсан ч),
@@ -87,7 +87,7 @@ ${style ? `ЭЗНИЙ БАЙНГЫН ДҮРЭМ (доорх ерөнхий дү�
 - Хямдрал, урамшуулал, хугацаа, бүтээгдэхүүн зохиож болохгүй.
 - Худалдааны пост бол сайтын холбоос эсвэл "DM-ээр бичээрэй" гэж дуусга.
 - imagePrompt: англиар, зураг үүсгэгчид зориулсан 1–3 өгүүлбэр. Тансаг, бодит гэрэл зураг маягийн цэцгийн баглаа;
-  цөцгий/зааны соёо, алтлаг өнгө аяс; зурагт текст, лого, хүний нүүр БҮҮ оруул.
+  дэвсгэр нь брэндийн гүн ногоон (deep forest green #22352A), цөцгий, алтлаг өргөлттэй (эзэн өөр дэвсгэр заагаагүй бол); зурагт текст, лого, хүний нүүр БҮҮ оруул.
 - Сүүлийн постуудтай ижил санаа, эхлэл давтахгүй.
 
 Яг дараах хэлбэрээр хариул (өөр тайлбар бичихгүй):

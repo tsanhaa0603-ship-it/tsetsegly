@@ -9,6 +9,7 @@ const PostSchema = new mongoose.Schema(
     caption: { type: String, default: '' },
     imagePrompt: { type: String, default: '' },
     imageUrl: { type: String, default: '' },
+    images: { type: [String], default: [] }, // олон зурагтай (carousel) пост — 2–10 JPEG, imageUrl = эхнийх
     hfRequestId: { type: String, default: '' }, // Higgsfield-ийн дуусаагүй зураг
     status: {
       type: String,

@@ -58,6 +58,18 @@ export async function publishFacebook(imageUrl, caption) {
   return r.post_id || r.id
 }
 
+/* Олон зурагтай Facebook пост: зургуудыг нийтлэхгүйгээр оруулаад нэг постод хавсаргана */
+export async function publishFacebookCarousel(images, caption) {
+  const { pageId } = await accountIds()
+  const photos = await Promise.all(
+    images.map((url) => graph(`${pageId}/photos`, { method: 'POST', params: { url, published: 'false' } }))
+  )
+  const params = { message: caption }
+  photos.forEach((p, i) => (params[`attached_media[${i}]`] = JSON.stringify({ media_fbid: p.id })))
+  const r = await graph(`${pageId}/feed`, { method: 'POST', params })
+  return r.id
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 export async function publishInstagram(imageUrl, caption) {
@@ -67,10 +79,30 @@ export async function publishInstagram(imageUrl, caption) {
     method: 'POST',
     params: { image_url: instagramImageUrl(imageUrl), caption },
   })
-  // Контейнер бэлэн болтол хэдэн секунд шаардагдаж болно
+  return publishContainer(igId, container.id)
+}
+
+/* Instagram carousel (2–10 зураг) */
+export async function publishInstagramCarousel(images, caption) {
+  const { igId } = await accountIds()
+  if (!igId) throw new Error('Page-д Instagram account холбогдоогүй байна')
+  const children = await Promise.all(
+    images.map((url) =>
+      graph(`${igId}/media`, { method: 'POST', params: { image_url: instagramImageUrl(url), is_carousel_item: 'true' } })
+    )
+  )
+  const container = await graph(`${igId}/media`, {
+    method: 'POST',
+    params: { media_type: 'CAROUSEL', children: children.map((c) => c.id).join(','), caption },
+  })
+  return publishContainer(igId, container.id)
+}
+
+/* Контейнер бэлэн болтол хэдэн секунд шаардагдаж болно */
+async function publishContainer(igId, creationId) {
   for (let i = 0; i < 5; i++) {
     try {
-      const r = await graph(`${igId}/media_publish`, { method: 'POST', params: { creation_id: container.id } })
+      const r = await graph(`${igId}/media_publish`, { method: 'POST', params: { creation_id: creationId } })
       return r.id
     } catch (e) {
       if (i === 4) throw e
