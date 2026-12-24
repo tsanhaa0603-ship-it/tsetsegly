@@ -17,6 +17,7 @@ import Conversation from '../models/Conversation.js'
 import Order from '../models/Order.js'
 import ReadyBouquet from '../models/ReadyBouquet.js'
 import Setting from '../models/Setting.js'
+import FlowerType from '../models/FlowerType.js'
 import { planFor, upcomingPlan } from '../content/postPlan.js'
 import {
   themeForToday,
@@ -195,11 +196,26 @@ export async function createDraft({ topic, imageHint = '', maxWaitMs = 40000 } =
 }
 
 /* Бэлэн зураг, caption-тай carousel ноорог */
-export async function createCarouselDraft({ title, caption, images }) {
+export async function createCarouselDraft({ title, caption, images, flower, colors }) {
   const urls = images.map(absUrl)
   const post = await Post.create({ topic: title, caption, imageUrl: urls[0], images: urls, status: 'generating' })
   await sendDraft(post)
+  await warnSoldOut(flower, colors)
   return post
+}
+
+/* Постод гарсан цэцгийн дууссан өнгийг нийтлэхээс өмнө сануулна */
+async function warnSoldOut(flower, colors = []) {
+  if (!flower) return
+  try {
+    const doc = await FlowerType.findOne({ key: flower }).lean()
+    const out = (doc?.colors || [])
+      .filter((c) => colors.includes(c.key) && (c.available === false || c.stock === 0))
+      .map((c) => c.name)
+    if (out.length) await broadcastText(`⚠️ Энэ постын дараах өнгө сайтад дууссан байна: ${esc(out.join(', '))}`)
+  } catch (e) {
+    console.error('warnSoldOut:', e.message)
+  }
 }
 
 /* Өдрийн cron: төлөвлөгөөнд тухайн өдрийн пост байвал түүгээр, үгүй бол ердийн сэдвээр */
