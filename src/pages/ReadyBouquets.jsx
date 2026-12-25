@@ -3,19 +3,31 @@ import { Link } from 'react-router-dom'
 import { fetchReadyBouquets } from '../lib/api'
 import BouquetCard, { BouquetCardSkeleton } from '../components/BouquetCard'
 import PageHead from '../components/PageHead'
+import { salePrice } from '../lib/promo'
 
 export default function ReadyBouquets() {
   const [bouquets, setBouquets] = useState(null)
 
   useEffect(() => {
     let active = true
-    fetchReadyBouquets().then((b) => { if (active) setBouquets(b) })
+    fetchReadyBouquets().then((b) => {
+      // Хямдаас үнэтэй рүү: зарнаас орсон хүн эхлээд боломжийн үнийг харна
+      if (active) setBouquets([...b].sort((x, y) => (Number(x.price) || 0) - (Number(y.price) || 0)))
+    })
     return () => { active = false }
   }, [])
 
+  const fromPrice = salePrice(bouquets?.find((b) => Number(b.price) > 0)?.price)
+
   return (
     <div className="bg-cream min-h-screen">
-      <PageHead title="Бэлэн баглаа">Манай гар хийцийн бэлэн баглаануудаас сонгоорой.</PageHead>
+      <PageHead title="Бэлэн баглаа">
+        Баглаа бүрт утсаар нээгддэг мэндчилгээ дагалдана: таны үг, дуу, зураг.
+        {/* Үнэ ирэхээс өмнө ч зайг нь эзэлнэ: хуудас үсрэхгүй */}
+        <span className="block mt-2 min-h-[1.65em] text-gold-dark font-medium">
+          {fromPrice > 0 && <>₮{fromPrice.toLocaleString('mn-MN')}-өөс эхэлнэ</>}
+        </span>
+      </PageHead>
 
       <section className="px-4 sm:px-6 pb-20" aria-busy={bouquets === null}>
         <div className="max-w-6xl mx-auto">

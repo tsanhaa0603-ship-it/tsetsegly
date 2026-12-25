@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { DEFAULT_WRAPPINGS as WRAPPINGS } from '../../lib/wrappings'
-import { RIBBONS } from './Step3Ribbon'
+import { findRibbon } from './Step3Ribbon'
 import { SHAPES, ShapeSVG } from './BouquetShapes'
 import { PreviewCard } from './PreviewDock'
 import { saveGift, giftUrl } from '../../lib/giftStore'
@@ -72,7 +72,7 @@ export default function Step4Summary({ order, catalog, wrappings, shapes, onChan
     .map(([vKey, qty]) => ({ ...(flat[vKey] || { name: vKey, emoji: '🌸', price: 0 }), qty, vKey }))
   const flowerTotal = calcTotal(order.flowers, catalog)
   const wrappingItem = wrapList.find((w) => w.id === order.wrapping)
-  const ribbonItem = RIBBONS.find((r) => r.id === order.ribbon)
+  const ribbonItem = findRibbon(order.ribbon)
   const wrappingCost = wrappingItem?.price || 0
   const wrapTypeItem = findWrapType(order.wrapType)
   const wrapTypeCost = wrapTypeItem?.price || 0
