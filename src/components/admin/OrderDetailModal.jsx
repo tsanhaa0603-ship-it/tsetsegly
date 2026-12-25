@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { SHAPES } from '../builder/BouquetShapes'
 import { DEFAULT_WRAPPINGS as WRAPPINGS } from '../../lib/wrappings'
-import { RIBBONS } from '../builder/Step3Ribbon'
+import { findRibbon } from '../builder/Step3Ribbon'
 import { findWrapType } from '../../lib/wrapTypes'
 import { giftUrl } from '../../lib/giftStore'
 import { STATUSES, formatTugrik, formatDate } from '../../lib/orderStatus'
@@ -35,7 +35,7 @@ export default function OrderDetailModal({ order, onClose, onStatusChange }) {
 
   const shape = SHAPES.find((s) => s.id === order.bouquetShape)
   const wrap = WRAPPINGS.find((w) => w.id === order.wrapping)
-  const ribbon = RIBBONS.find((r) => r.id === order.ribbon)
+  const ribbon = findRibbon(order.ribbon)
   const url = giftUrl(order._id)
 
   async function copyLink() {

@@ -179,7 +179,7 @@ export default function ReadyBouquetDetail() {
             </button>
 
             <p className="font-cormorant text-sm text-ink/65 text-center mt-3">
-              Захиалахын өмнө туузаа, захидлаа нэмж, өөрчилж болно.
+              Утсаар нээгддэг мэндчилгээ дагалдана. Үг, дуу, зургаа дараагийн алхамд нэмнэ.
             </p>
           </div>
         </div>

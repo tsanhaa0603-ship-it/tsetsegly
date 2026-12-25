@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import StepIndicator from '../components/builder/StepIndicator'
 import Step1Flowers from '../components/builder/Step1Flowers'
 import Step2Wrapping from '../components/builder/Step2Wrapping'
-import Step3Ribbon from '../components/builder/Step3Ribbon'
+import Step3Ribbon, { ORIGINAL_RIBBON } from '../components/builder/Step3Ribbon'
 import Step4Delivery from '../components/builder/Step4Delivery'
 import Step5Summary from '../components/builder/Step4Summary'
 import { fetchFlowers, fetchWrappings, fetchShapes } from '../lib/api'
@@ -48,7 +48,7 @@ export default function Build() {
     ready,                           // { id, slug, name, contents, price, image } | null
     wrapType: preset?.wrapType || null, // боолтын төрөл: 'simple' | 'fancy'
     wrapping: preset?.wrapping || null, // wrapping id
-    ribbon: preset?.ribbon || null,  // ribbon id
+    ribbon: preset?.ribbon || (ready ? ORIGINAL_RIBBON.id : null),  // ribbon id
     name: '',
     phone: '',
     delivery: {       // хүргэлтийн мэдээлэл
@@ -116,6 +116,7 @@ export default function Build() {
       )}
       {step === 3 && (
         <Step3Ribbon
+          isReady={Boolean(ready)}
           selectedRibbon={order.ribbon}
           onChangeRibbon={(ribbon) => setOrder((o) => ({ ...o, ribbon }))}
           gift={order.gift}

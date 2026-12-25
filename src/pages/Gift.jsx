@@ -6,7 +6,7 @@ import { parseMediaUrl } from '../lib/mediaEmbed'
 import { getLetterFont } from '../lib/letterFonts'
 import { DEFAULT_WRAPPINGS as WRAPPINGS } from '../lib/wrappings'
 import { SHAPES, ShapeSVG } from '../components/builder/BouquetShapes'
-import { RIBBONS } from '../components/builder/Step3Ribbon'
+import { findRibbon } from '../components/builder/Step3Ribbon'
 import Confetti from '../components/gift/Confetti'
 import PhotoCarousel from '../components/gift/PhotoCarousel'
 import ShareGift from '../components/gift/ShareGift'
@@ -79,7 +79,7 @@ export default function Gift() {
   const flowerList = data.flowers || []
   const shapeItem = SHAPES.find((s) => s.id === data.shape)
   const wrapItem = WRAPPINGS.find((w) => w.id === data.wrapping)
-  const ribbonItem = RIBBONS.find((r) => r.id === data.ribbon)
+  const ribbonItem = findRibbon(data.ribbon)
 
   function open() {
     setOpened(true)

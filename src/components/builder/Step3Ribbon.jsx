@@ -13,6 +13,13 @@ export const RIBBONS = [
   { id: 'black',  name: 'Хар',      color: '#2A2A2A', accent: '#C9A961' },
 ]
 
+/* Бэлэн баглаа зурган дээрх туузтайгаа ирнэ: анхнаасаа энэ сонголттой байна */
+export const ORIGINAL_RIBBON = { id: 'original', name: 'Зурган дээрх', color: '#EADFC8', accent: '#8A6E2F' }
+
+export function findRibbon(id) {
+  return id === ORIGINAL_RIBBON.id ? ORIGINAL_RIBBON : RIBBONS.find((r) => r.id === id)
+}
+
 const MAX_PHOTOS = 5
 
 /* ── Section wrapper ── */
@@ -32,7 +39,7 @@ function Section({ icon, title, hint, children }) {
 }
 
 export default function Step3Ribbon({
-  selectedRibbon, onChangeRibbon,
+  selectedRibbon, onChangeRibbon, isReady,
   gift, onChangeGift,
   onNext, onPrev,
 }) {
@@ -89,9 +96,9 @@ export default function Step3Ribbon({
       <div className="flex flex-col gap-5">
 
         {/* ── Ribbon ── */}
-        <Section icon="🎀" title="Туузны өнгө" hint="Баглааны туузаа сонгоно уу">
+        <Section icon="🎀" title="Туузны өнгө" hint={isReady ? 'Зурган дээрх туузтай нь ирнэ. Хүсвэл өөр өнгө сонгоорой.' : 'Баглааны туузаа сонгоно уу'}>
           <div className="flex gap-4 flex-wrap">
-            {RIBBONS.map((r) => {
+            {(isReady ? [ORIGINAL_RIBBON, ...RIBBONS] : RIBBONS).map((r) => {
               const active = selectedRibbon === r.id
               return (
                 <button
@@ -276,7 +283,7 @@ export default function Step3Ribbon({
         </Section>
       </div>
 
-      <WizardNav onNext={onNext} onPrev={onPrev} nextDisabled={!selectedRibbon} nextLabel="Хүргэлт" />
+      <WizardNav onNext={onNext} onPrev={onPrev} nextDisabled={!selectedRibbon} nextLabel={selectedRibbon ? 'Хүргэлт' : 'Туузаа сонгоно уу'} />
     </div>
   )
 }

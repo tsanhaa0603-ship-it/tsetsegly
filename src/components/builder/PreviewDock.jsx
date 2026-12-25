@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import BouquetPreview from './BouquetPreview'
-import { RIBBONS } from './Step3Ribbon'
+import { findRibbon } from './Step3Ribbon'
 import { findWrapType } from '../../lib/wrapTypes'
 
 /* Захиалгын төлвөөс харагдацын тохиргоог гаргана */
@@ -10,7 +10,7 @@ function previewProps(order, catalog, wrappings) {
     catalog,
     wrap: wrappings.find((w) => w.id === order.wrapping),
     wrapType: order.wrapType,
-    ribbon: RIBBONS.find((r) => r.id === order.ribbon),
+    ribbon: findRibbon(order.ribbon),
   }
 }
 
