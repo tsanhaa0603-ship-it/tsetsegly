@@ -14,12 +14,12 @@
 ───────────────────────────────────────────────────────────── */
 
 const TIMEOUT_MS = 5000
-const ADMIN_URL = process.env.ADMIN_URL || 'https://tsetsegly.mn/admin'
+export const ADMIN_URL = process.env.ADMIN_URL || 'https://tsetsegly.mn/admin'
 
-const esc = (s) =>
+export const esc = (s) =>
   String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-const money = (n) => `${(Number(n) || 0).toLocaleString('en-US')}₮`
+export const money = (n) => `${(Number(n) || 0).toLocaleString('en-US')}₮`
 
 /* Захиалгын гол мэдээллийг мөр мөрөөр (HTML-д аюулгүй) */
 function orderLines(order) {
@@ -70,7 +70,7 @@ async function sendTelegram(html) {
   return true
 }
 
-async function sendEmail(subject, html) {
+export async function sendEmail(subject, html) {
   const key = process.env.RESEND_API_KEY
   const to = (process.env.NOTIFY_EMAIL_TO || '').split(',').map((s) => s.trim()).filter(Boolean)
   if (!key || !to.length) return false
