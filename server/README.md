@@ -62,6 +62,13 @@ URL (жишээ нь `https://tsetsegly-api.vercel.app`) болгож солин
 **Имэйл тохируулах:** resend.com-д бүртгүүлж API key үүсгэнэ. Домэйн
 баталгаажуулаагүй үед зөвхөн Resend бүртгэлийн имэйл рүүгээ илгээж чадна.
 
+### Өнөөдрийн хүргэлтийн сануулга
+
+Өглөө бүр 07:00–08:00 (УБ) хооронд тухайн өдөр хүргэх, хүргэгдээгүй захиалгуудыг нэг
+имэйлээр `NOTIFY_EMAIL_TO` руу илгээнэ. Захиалгагүй өдөр илгээхгүй. Имэйл тохируулаагүй
+эсвэл амжилтгүй бол Telegram-аар явна. `RESEND_API_KEY`, `NOTIFY_EMAIL_TO`, `CRON_SECRET` шаардлагатай.
+Cron: `/api/admin/deliveries/cron` (23:00 UTC). Шалгах: Vercel → Settings → Cron Jobs → Run.
+
 ### Messenger + Instagram AI bot (заавал биш)
 
 Facebook Page-ийн Messenger болон холбогдсон Instagram аккаунтын DM-д Claude-аар хариулдаг bot.

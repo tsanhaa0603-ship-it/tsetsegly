@@ -7,6 +7,7 @@
    GET  /api/admin/reminders            — илгээсэн сануулга, кодууд
    POST /api/admin/reminders/run        — сануулгыг одоо ажиллуулах (?dry=1 — туршилт)
    GET  /api/admin/reminders/cron       — Vercel Cron (өдөр бүр)
+   GET  /api/admin/deliveries/cron      — өнөөдрийн хүргэлтийн имэйл (Vercel Cron, өглөө бүр)
 ───────────────────────────────────────────────────────────── */
 import crypto from 'crypto'
 import { Router } from 'express'
@@ -17,22 +18,36 @@ import Order from '../models/Order.js'
 import Coupon from '../models/Coupon.js'
 import { ubToday, addDays, nextOccurrence } from '../services/occasions.js'
 import { runDailyReminders, occasionTitle } from '../services/reminders.js'
+import { sendDeliveryDigest } from '../services/deliveryDigest.js'
 import { smsConfigured } from '../services/sms.js'
 
 const router = Router()
 
 /* Cron — Vercel "Authorization: Bearer <CRON_SECRET>" илгээнэ */
-router.get('/reminders/cron', async (req, res) => {
+function requireCron(req, res, next) {
   const secret = (process.env.CRON_SECRET || '').trim()
   const a = Buffer.from(String(req.get('authorization') || ''))
   const b = Buffer.from(`Bearer ${secret}`)
   if (!secret) return res.status(503).json({ error: 'CRON_SECRET тохируулаагүй байна' })
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.sendStatus(401)
+  next()
+}
+
+router.get('/reminders/cron', requireCron, async (req, res) => {
   try {
     const r = await runDailyReminders()
     res.json({ ok: true, today: r.today, target: r.target, count: r.count })
   } catch (e) {
     console.error('reminders cron:', e.message)
+    res.status(500).json({ ok: false, error: e.message })
+  }
+})
+
+router.get('/deliveries/cron', requireCron, async (req, res) => {
+  try {
+    res.json({ ok: true, ...(await sendDeliveryDigest()) })
+  } catch (e) {
+    console.error('deliveries cron:', e.message)
     res.status(500).json({ ok: false, error: e.message })
   }
 })
